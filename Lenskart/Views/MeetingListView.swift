@@ -34,6 +34,7 @@ struct MeetingListView: View {
             .navigationTitle("Meetings")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { OfflineBadge() }
+                    .sharedBackgroundVisibility(.hidden)
             }
             .navigationDestination(for: UUID.self) { id in MeetingDetailView(meetingID: id) }
             .safeAreaInset(edge: .bottom) { recordButton }

@@ -22,9 +22,7 @@ struct RecordView: View {
             .background(Color(.systemGroupedBackground))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { OfflineBadge() }
-                ToolbarItem(placement: .topBarTrailing) {
-                    LanguageChip(code: live.heardLanguage)
-                }
+                    .sharedBackgroundVisibility(.hidden)
             }
             .overlay { if let processing { ProcessingOverlay(message: processing) } }
         }
@@ -149,26 +147,6 @@ struct RecordView: View {
             store.upsert(meeting)
             dismiss()
             onFinish(meeting.id)
-        }
-    }
-}
-
-/// Language heard last. Detected automatically, so speakers can switch mid-meeting.
-private struct LanguageChip: View {
-    let code: String?
-
-    var body: some View {
-        Tag(label, systemImage: "character.bubble")
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .animation(.default, value: code)
-    }
-
-    private var label: String {
-        switch code {
-        case "hi": "Auto · हिन्दी"
-        case "en": "Auto · English"
-        default: "Auto language"
         }
     }
 }
