@@ -1,40 +1,37 @@
 import SwiftUI
 
 struct RecordView: View {
-    let languageID: String
     let onFinish: (UUID) -> Void
 
     @Environment(MeetingStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var live = LiveSession()
     @State private var processing: String?
-    @State private var renaming: Speaker?
-    @State private var newName = ""
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 header
                 transcript
-                controls
+                if case .failed = live.phase {
+                    Button("Back to meetings") { dismiss() }.buttonStyle(.borderedProminent).padding()
+                } else {
+                    controls
+                }
             }
             .background(Color(.systemGroupedBackground))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { OfflineBadge() }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Text(LanguageOption.all.first { $0.id == languageID }?.label ?? languageID)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    LanguageChip(code: live.heardLanguage)
                 }
             }
             .overlay { if let processing { ProcessingOverlay(message: processing) } }
-            .alert("Rename speaker", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-                TextField("Name", text: $newName)
-                Button("Save") { if let s = renaming { live.rename(s.id, to: newName) } }
-                Button("Cancel", role: .cancel) {}
-            }
         }
-        .task { await live.start(languageID: languageID) }
+        .task { await live.start() }
+        #if DEBUG
+        .onChange(of: live.replayFinished) { _, done in if done { stop() } }
+        #endif
         .interactiveDismissDisabled()
     }
 
@@ -50,6 +47,7 @@ struct RecordView: View {
             }
             statusLine
             if let mic = live.mic { MicBadge(mic: mic) }
+            if let warning = live.warning { Text(warning).font(.caption).foregroundStyle(.orange) }
         }
         .padding(.vertical, 12)
     }
@@ -86,7 +84,7 @@ struct RecordView: View {
                         TranscriptRow(speaker: speaker(s.speakerID), text: s.text, time: s.time)
                     }
                     if !live.volatileText.isEmpty {
-                        TranscriptRow(speaker: speaker(live.currentSpeaker), text: live.volatileText, time: nil, isVolatile: true)
+                        TranscriptRow(speaker: speaker(-1), text: live.volatileText, time: nil, isVolatile: true)
                     }
                     Color.clear.frame(height: 1).id("bottom")
                 }
@@ -99,18 +97,9 @@ struct RecordView: View {
 
     private var controls: some View {
         VStack(spacing: 14) {
-            Text("WHO'S SPEAKING").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(live.speakers) { s in speakerChip(s) }
-                    Button { live.addSpeaker() } label: {
-                        Image(systemName: "plus").frame(width: 36, height: 36)
-                    }
-                    .buttonStyle(.glass)
-                    .accessibilityLabel("Add speaker")
-                }
-                .padding(.horizontal)
-            }
+            Label("Voice labels update as people speak. Say “Hey” and their name.", systemImage: "person.2.wave.2")
+                .font(.caption)
+                .foregroundStyle(.secondary)
             HStack(spacing: 20) {
                 Waveform(levels: live.levels)
                 Button(action: stop) {
@@ -119,7 +108,7 @@ struct RecordView: View {
                         .background(Circle().stroke(.red.opacity(0.3), lineWidth: 4))
                 }
                 .accessibilityLabel("Stop and write notes")
-                .disabled(processing != nil)
+                .disabled(processing != nil || live.phase != .recording)
             }
             .padding(.horizontal)
         }
@@ -128,38 +117,26 @@ struct RecordView: View {
         .padding(.horizontal, 8)
     }
 
-    private func speakerChip(_ s: Speaker) -> some View {
-        let selected = live.currentSpeaker == s.id
-        return Button {
-            live.currentSpeaker = s.id
-        } label: {
-            HStack(spacing: 6) {
-                SpeakerAvatar(speaker: s, size: 24)
-                Text(s.name).font(.subheadline.weight(.medium))
-            }
-            .padding(.horizontal, 10).padding(.vertical, 6)
-            .background(selected ? s.color.opacity(0.2) : Color.clear, in: .capsule)
-            .overlay(Capsule().stroke(selected ? s.color : .secondary.opacity(0.3), lineWidth: 1.5))
-        }
-        .buttonStyle(.plain)
-        .contextMenu {
-            Button("Rename", systemImage: "pencil") { newName = s.name; renaming = s }
-        }
-        .sensoryFeedback(.selection, trigger: selected)
-    }
-
     private func speaker(_ id: Int) -> Speaker {
-        live.speakers.first { $0.id == id } ?? Speaker(id: id, name: "Speaker \(id + 1)")
+        live.speakers.first { $0.id == id } ?? Speaker(id: 0, name: "Live transcript")
     }
 
     // MARK: Stop
 
     private func stop() {
+        guard processing == nil, live.phase == .recording else { return }
+        processing = "Finishing transcript and identifying speakers…"
         Task {
-            processing = "Finishing transcript…"
             var meeting = await live.stop()
-            guard !meeting.segments.isEmpty else { dismiss(); return }
             store.upsert(meeting)
+            // Keep every recording. With no words there is nothing to summarise, so say so.
+            guard !meeting.segments.isEmpty else {
+                meeting.notesError = "No speech was heard in this recording."
+                store.upsert(meeting)
+                dismiss()
+                onFinish(meeting.id)
+                return
+            }
             do {
                 let started = Date.now
                 let result = try await NotesEngine.generate(for: meeting) { processing = $0 }
@@ -172,6 +149,26 @@ struct RecordView: View {
             store.upsert(meeting)
             dismiss()
             onFinish(meeting.id)
+        }
+    }
+}
+
+/// Language heard last. Detected automatically, so speakers can switch mid-meeting.
+private struct LanguageChip: View {
+    let code: String?
+
+    var body: some View {
+        Tag(label, systemImage: "character.bubble")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .animation(.default, value: code)
+    }
+
+    private var label: String {
+        switch code {
+        case "hi": "Auto · हिन्दी"
+        case "en": "Auto · English"
+        default: "Auto language"
         }
     }
 }

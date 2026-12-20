@@ -4,19 +4,25 @@ struct MeetingListView: View {
     @Environment(MeetingStore.self) private var store
     @State private var path: [UUID] = []
     @State private var recording = false
-    @AppStorage("languageID") private var languageID = "en-IN"
 
     var body: some View {
         NavigationStack(path: $path) {
             Group {
                 if store.meetings.isEmpty {
+                    List {
+                        ModelStatusSection()
+                        Section {
                     ContentUnavailableView {
                         Label("No meetings yet", systemImage: "waveform")
                     } description: {
-                        Text("Tap record when a meeting starts. Transcript, summary and actions are made on this phone, with no network.")
+                        Text("Tap record when a meeting starts. Speak English, Hindi or Hinglish. Transcript, summary and actions are made on this phone, with no network.")
+                    }
+                        }
+                        .listRowBackground(Color.clear)
                     }
                 } else {
                     List {
+                        ModelStatusSection()
                         ForEach(store.meetings) { m in
                             NavigationLink(value: m.id) { MeetingRow(meeting: m) }
                         }
@@ -28,20 +34,19 @@ struct MeetingListView: View {
             .navigationTitle("Meetings")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { OfflineBadge() }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Picker("Language", selection: $languageID) {
-                            ForEach(LanguageOption.all) { Text($0.label).tag($0.id) }
-                        }
-                    } label: {
-                        Label("Language", systemImage: "globe")
-                    }
-                }
             }
             .navigationDestination(for: UUID.self) { id in MeetingDetailView(meetingID: id) }
             .safeAreaInset(edge: .bottom) { recordButton }
+            #if DEBUG
+            .task {
+                // Debug replay test: wait for the models, then record the replay file.
+                guard LiveSession.replayName != nil, store.meetings.allSatisfy({ !$0.title.isEmpty && Date.now.timeIntervalSince($0.date) > 600 }) else { return }
+                while !WhisperModel.shared.isReady || !Diarizer.shared.isReady { try? await Task.sleep(for: .milliseconds(300)) }
+                recording = true
+            }
+            #endif
             .fullScreenCover(isPresented: $recording) {
-                RecordView(languageID: languageID) { id in
+                RecordView { id in
                     path = [id]
                 }
             }
@@ -59,8 +64,75 @@ struct MeetingListView: View {
             .padding(8)
         }
         .glassEffect(.regular.interactive(), in: .circle)
+        .disabled(!WhisperModel.shared.isReady || !Diarizer.shared.isReady)
+        .opacity(WhisperModel.shared.isReady && Diarizer.shared.isReady ? 1 : 0.4)
         .accessibilityLabel("Record a meeting")
         .padding(.bottom, 4)
+    }
+}
+
+private struct ModelStatusSection: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var notesIssue = NotesEngine.availabilityMessage
+    @State private var installing = false
+
+    var body: some View {
+        let speech = WhisperModel.shared
+        let speakers = Diarizer.shared
+        let ready = speech.isReady && speakers.isReady
+        Section {
+            if ready && notesIssue == nil {
+                Label("Ready offline", systemImage: "checkmark.shield.fill")
+                    .font(.headline).foregroundStyle(.green)
+                Text("English, Hindi and Hinglish · Speaker labels · Notes and actions")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            } else {
+                VStack(alignment: .leading, spacing: 12) {
+                    switch speech.state {
+                    case .missing: Label("Speech model needed", systemImage: "arrow.down.circle")
+                    case .downloading(let fraction):
+                        Text("Getting Whisper · \(Int(100 * fraction))%")
+                        ProgressView(value: fraction)
+                    case .loading, .idle: HStack { ProgressView(); Text("Loading speech recognition…") }
+                    case .ready: Label("Speech recognition", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    case .failed(let why): Label(why, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                    }
+                    switch speakers.state {
+                    case .ready: Label("Speaker labels", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    case .missing: Label("Speaker model needed", systemImage: "arrow.down.circle")
+                    case .idle, .preparing: HStack { ProgressView(); Text("Preparing speaker labels…") }
+                    case .failed(let why): Label(why, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                    }
+                    if let issue = notesIssue {
+                        Label(issue, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                        Button("Check notes again") { notesIssue = NotesEngine.availabilityMessage }
+                            .buttonStyle(.borderless)
+                    } else {
+                        Label("Notes and actions", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    }
+                    if !ready && !installing && !speech.busy && speakers.state != .preparing && speakers.state != .idle {
+                        Text("Use Wi-Fi once to install Whisper (626 MB) and speaker recognition before going offline.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                        Button("Install or repair models", systemImage: "arrow.down.circle") {
+                            installing = true
+                            Task {
+                                await LenskartApp.prepare(install: true)
+                                installing = false
+                            }
+                        }.buttonStyle(.borderedProminent)
+                    }
+                }.font(.subheadline).padding(.vertical, 4)
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { notesIssue = NotesEngine.availabilityMessage }
+        }
+        .task {
+            while notesIssue != nil && !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(5))
+                notesIssue = NotesEngine.availabilityMessage
+            }
+        }
     }
 }
 

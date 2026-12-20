@@ -7,7 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		12950895407FED00DB55DA43 /* LocalTokenizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36C06C739292D76797568C5A /* LocalTokenizer.swift */; };
+		180581BDE1B72DD38491AC25 /* WhisperModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4130C0DD97E7B890F112381 /* WhisperModel.swift */; };
+		1C345645825A4C95913AA3B1 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8A20C1E0ADDC0AD7B549D623 /* WhisperKit */; };
 		244102B625C05632669D28E6 /* MeetingListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC57D893B77D01E392CF2DAB /* MeetingListView.swift */; };
+		2A1ED766624B42D8F8CA4A62 /* SpeakerNameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 871EB80BFB0003A918A78041 /* SpeakerNameTests.swift */; };
 		51923C5A095F7B2B9BB0027A /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3868365E372B3BCDBA35C170 /* Models.swift */; };
 		5AC25224260EFAD60B046C3C /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = B53C64856ADC8CB920434315 /* Components.swift */; };
 		7C0FCF2AE980A28ED2B8C4CB /* MeetingDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17C43FF956924B4376FEF85F /* MeetingDetailView.swift */; };
@@ -16,8 +20,13 @@
 		8D3482597B75CD9E28FC95B7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13C6A15163A34B95B18D821A /* Assets.xcassets */; };
 		8E55494B0FDF02DCEBD226D0 /* LenskartApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C06A9A1E511CBF0BF57063 /* LenskartApp.swift */; };
 		A6C80DA842A8C74245E8697E /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5524B2AD8D712534820F09 /* SampleData.swift */; };
+		B509F6CFA55EFA6ACD0845A1 /* Tokenizers in Frameworks */ = {isa = PBXBuildFile; productRef = 07B091A3F8DC3C82586B7D74 /* Tokenizers */; };
 		C19116BB512DBA7968E663A3 /* LiveSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44929E6F6CD3C4D534905E78 /* LiveSession.swift */; };
 		C7D40F815936F8EC3212772A /* NotesEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BCE24DC2EED7EC728DCCD2E /* NotesEngine.swift */; };
+		CB459CD7EB6919B414D1D191 /* SpeakerKit in Frameworks */ = {isa = PBXBuildFile; productRef = FE22A3E2841E9976A06F2623 /* SpeakerKit */; };
+		E68313815E32745F10EDB9D9 /* VoiceTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EB270AEA5BFE484C131A9C0 /* VoiceTimeline.swift */; };
+		E6EE79B72DFC10E0ACCDCDB6 /* SpeakerNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0162ACC588D3AA7B04B6D2E /* SpeakerNames.swift */; };
+		E746849CF751D046AF695BB2 /* Diarizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE7CAE2E4834338FFA2F3E93 /* Diarizer.swift */; };
 		EE141B1AA78AB73DB99CDC47 /* RecordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B260C4E4EABB5CFB2CBA9C9 /* RecordView.swift */; };
 /* End PBXBuildFile section */
 
@@ -38,15 +47,34 @@
 		1B260C4E4EABB5CFB2CBA9C9 /* RecordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordView.swift; sourceTree = "<group>"; };
 		216010FF359F625CEE8FF66D /* LenskartTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LenskartTests.swift; sourceTree = "<group>"; };
 		2AD4ED70F57253F0A45944F3 /* LenskartTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LenskartTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		36C06C739292D76797568C5A /* LocalTokenizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalTokenizer.swift; sourceTree = "<group>"; };
 		3868365E372B3BCDBA35C170 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		44929E6F6CD3C4D534905E78 /* LiveSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSession.swift; sourceTree = "<group>"; };
 		86EEF2D76639A9655005522C /* Lenskart.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Lenskart.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		871EB80BFB0003A918A78041 /* SpeakerNameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeakerNameTests.swift; sourceTree = "<group>"; };
+		8EB270AEA5BFE484C131A9C0 /* VoiceTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTimeline.swift; sourceTree = "<group>"; };
+		A0162ACC588D3AA7B04B6D2E /* SpeakerNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeakerNames.swift; sourceTree = "<group>"; };
 		A6873A78348C929A82E57627 /* MeetingStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingStore.swift; sourceTree = "<group>"; };
 		AD5524B2AD8D712534820F09 /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
+		AE7CAE2E4834338FFA2F3E93 /* Diarizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diarizer.swift; sourceTree = "<group>"; };
+		B4130C0DD97E7B890F112381 /* WhisperModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhisperModel.swift; sourceTree = "<group>"; };
 		B53C64856ADC8CB920434315 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		CC57D893B77D01E392CF2DAB /* MeetingListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingListView.swift; sourceTree = "<group>"; };
 		D4C06A9A1E511CBF0BF57063 /* LenskartApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LenskartApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B4A5812FE497BEB789A998D3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1C345645825A4C95913AA3B1 /* WhisperKit in Frameworks */,
+				B509F6CFA55EFA6ACD0845A1 /* Tokenizers in Frameworks */,
+				CB459CD7EB6919B414D1D191 /* SpeakerKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		0E129A36F54B767D84CA6DF8 /* Models */ = {
@@ -71,6 +99,7 @@
 			isa = PBXGroup;
 			children = (
 				216010FF359F625CEE8FF66D /* LenskartTests.swift */,
+				871EB80BFB0003A918A78041 /* SpeakerNameTests.swift */,
 			);
 			path = LenskartTests;
 			sourceTree = "<group>";
@@ -89,9 +118,14 @@
 		E3BEFC00BC7C651C85B470E3 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				AE7CAE2E4834338FFA2F3E93 /* Diarizer.swift */,
 				44929E6F6CD3C4D534905E78 /* LiveSession.swift */,
+				36C06C739292D76797568C5A /* LocalTokenizer.swift */,
 				A6873A78348C929A82E57627 /* MeetingStore.swift */,
 				0BCE24DC2EED7EC728DCCD2E /* NotesEngine.swift */,
+				A0162ACC588D3AA7B04B6D2E /* SpeakerNames.swift */,
+				8EB270AEA5BFE484C131A9C0 /* VoiceTimeline.swift */,
+				B4130C0DD97E7B890F112381 /* WhisperModel.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -144,6 +178,7 @@
 			buildPhases = (
 				FC401A8A2920BD5210564515 /* Sources */,
 				5DBBF1494B610A48B1496E5B /* Resources */,
+				B4A5812FE497BEB789A998D3 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -151,6 +186,9 @@
 			);
 			name = Lenskart;
 			packageProductDependencies = (
+				8A20C1E0ADDC0AD7B549D623 /* WhisperKit */,
+				07B091A3F8DC3C82586B7D74 /* Tokenizers */,
+				FE22A3E2841E9976A06F2623 /* SpeakerKit */,
 			);
 			productName = Lenskart;
 			productReference = 86EEF2D76639A9655005522C /* Lenskart.app */;
@@ -184,6 +222,10 @@
 			);
 			mainGroup = F853A5750EDCEE60ED606BED;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				5DF2A78FF63C1CC654C6DA92 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */,
+				5BBB65B3D417ED6791D842C6 /* XCRemoteSwiftPackageReference "swift-transformers" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A501688C4329FD1CB2605C61 /* Products */;
 			projectDirPath = "";
@@ -212,6 +254,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				80DFE9CF929ED620436CBDAC /* LenskartTests.swift in Sources */,
+				2A1ED766624B42D8F8CA4A62 /* SpeakerNameTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -220,8 +263,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				5AC25224260EFAD60B046C3C /* Components.swift in Sources */,
+				E746849CF751D046AF695BB2 /* Diarizer.swift in Sources */,
 				8E55494B0FDF02DCEBD226D0 /* LenskartApp.swift in Sources */,
 				C19116BB512DBA7968E663A3 /* LiveSession.swift in Sources */,
+				12950895407FED00DB55DA43 /* LocalTokenizer.swift in Sources */,
 				7C0FCF2AE980A28ED2B8C4CB /* MeetingDetailView.swift in Sources */,
 				244102B625C05632669D28E6 /* MeetingListView.swift in Sources */,
 				7F8269B342979690F42F6F28 /* MeetingStore.swift in Sources */,
@@ -229,6 +274,9 @@
 				C7D40F815936F8EC3212772A /* NotesEngine.swift in Sources */,
 				EE141B1AA78AB73DB99CDC47 /* RecordView.swift in Sources */,
 				A6C80DA842A8C74245E8697E /* SampleData.swift in Sources */,
+				E6EE79B72DFC10E0ACCDCDB6 /* SpeakerNames.swift in Sources */,
+				E68313815E32745F10EDB9D9 /* VoiceTimeline.swift in Sources */,
+				180581BDE1B72DD38491AC25 /* WhisperModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -483,6 +531,43 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		5BBB65B3D417ED6791D842C6 /* XCRemoteSwiftPackageReference "swift-transformers" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/huggingface/swift-transformers.git";
+			requirement = {
+				kind = exactVersion;
+				version = 1.1.9;
+			};
+		};
+		5DF2A78FF63C1CC654C6DA92 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/argmaxinc/argmax-oss-swift.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.18.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		07B091A3F8DC3C82586B7D74 /* Tokenizers */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5BBB65B3D417ED6791D842C6 /* XCRemoteSwiftPackageReference "swift-transformers" */;
+			productName = Tokenizers;
+		};
+		8A20C1E0ADDC0AD7B549D623 /* WhisperKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5DF2A78FF63C1CC654C6DA92 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */;
+			productName = WhisperKit;
+		};
+		FE22A3E2841E9976A06F2623 /* SpeakerKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5DF2A78FF63C1CC654C6DA92 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */;
+			productName = SpeakerKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 13181C31E2061C952194D73B /* Project object */;
 }

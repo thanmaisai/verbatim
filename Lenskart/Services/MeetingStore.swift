@@ -2,6 +2,15 @@ import Foundation
 import Network
 import Observation
 
+extension URL {
+    func excludeFromBackup() {
+        var url = self
+        var metadata = URLResourceValues()
+        metadata.isExcludedFromBackup = true
+        try? url.setResourceValues(metadata)
+    }
+}
+
 /// Meetings saved as one JSON file in the app's Documents folder. Nothing leaves the phone.
 @MainActor @Observable
 final class MeetingStore {
@@ -10,6 +19,8 @@ final class MeetingStore {
 
     init() {
         load()
+        url.excludeFromBackup()
+        URL.documentsDirectory.appending(path: "audio").excludeFromBackup()
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-seed"), meetings.isEmpty {
             meetings = [SampleData.meeting]
@@ -25,6 +36,9 @@ final class MeetingStore {
     }
 
     func delete(_ ids: [UUID]) {
+        for id in ids {
+            try? FileManager.default.removeItem(at: LiveSession.audioURL(for: id))
+        }
         meetings.removeAll { ids.contains($0.id) }
         save()
     }
@@ -37,6 +51,7 @@ final class MeetingStore {
     private func save() {
         guard let data = try? JSONEncoder().encode(meetings) else { return }
         try? data.write(to: url, options: [.atomic, .completeFileProtection])
+        url.excludeFromBackup()
     }
 }
 

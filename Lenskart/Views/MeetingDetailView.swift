@@ -25,6 +25,9 @@ struct MeetingDetailView: View {
                         .textCase(nil)
                 }
 
+                if let warning = meeting.recordingWarning {
+                    Label(warning, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                }
                 switch tab {
                 case .summary: summary(meeting)
                 case .actions: actions(meeting)
@@ -36,13 +39,17 @@ struct MeetingDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    ShareLink(item: meeting.plainText) { Image(systemName: "square.and.arrow.up") }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
                     Menu {
+                        Button("Detect speaker names", systemImage: "person.text.rectangle") {
+                            var updated = meeting
+                            updated.identifySpeakers()
+                            store.upsert(updated)
+                            editingSpeakers = true
+                        }
                         Button("Rename speakers", systemImage: "person.2") { editingSpeakers = true }
                         Button("Write notes again", systemImage: "sparkles") { regenerate(meeting) }
                     } label: { Image(systemName: "ellipsis") }
+                    .disabled(generating != nil)
                 }
             }
             .overlay {
@@ -140,6 +147,11 @@ struct MeetingDetailView: View {
                     }
                 }
                 .font(.caption.weight(.medium))
+                if let source = m.segments.first(where: { $0.id == a.sourceID }) {
+                    DisclosureGroup("Source · \(m.speaker(source.speakerID).name) · \(source.time.clock)") {
+                        Text(source.text).font(.subheadline).foregroundStyle(.secondary)
+                    }.font(.caption)
+                }
             }
         }
         .padding(.vertical, 2)
@@ -210,7 +222,12 @@ private struct SpeakerEditor: View {
                     ForEach(m.speakers) { s in
                         HStack {
                             SpeakerAvatar(speaker: s)
-                            TextField("Name", text: Binding(get: { names[s.id] ?? s.name }, set: { names[s.id] = $0 }))
+                            VStack(alignment: .leading, spacing: 4) {
+                                TextField("Name", text: Binding(get: { names[s.id] ?? s.name }, set: { names[s.id] = $0 }))
+                                if let line = m.segments.first(where: { $0.speakerID == s.id }) {
+                                    Text(line.text).lineLimit(2).font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
                         }
                     }
                 }
@@ -222,7 +239,7 @@ private struct SpeakerEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         if var m = store.meeting(meetingID) {
-                            for i in m.speakers.indices { if let n = names[m.speakers[i].id], !n.isEmpty { m.speakers[i].name = n } }
+                            m.renameSpeakers(names)
                             store.upsert(m)
                         }
                         dismiss()

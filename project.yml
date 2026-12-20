@@ -4,6 +4,13 @@ options:
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
+packages:
+  ArgmaxOSS:
+    url: https://github.com/argmaxinc/argmax-oss-swift.git
+    exactVersion: 0.18.0
+  swift-transformers:
+    url: https://github.com/huggingface/swift-transformers.git
+    exactVersion: 1.1.9
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -16,6 +23,13 @@ targets:
     type: application
     platform: iOS
     sources: [Lenskart]
+    dependencies:
+      - package: ArgmaxOSS
+        product: WhisperKit
+      - package: swift-transformers
+        product: Tokenizers
+      - package: ArgmaxOSS
+        product: SpeakerKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.thanmaisai.lenskart

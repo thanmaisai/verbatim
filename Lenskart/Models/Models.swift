@@ -19,6 +19,7 @@ struct Segment: Identifiable, Codable, Hashable {
     var text: String
     /// Seconds from the start of the meeting.
     var time: TimeInterval
+    var endTime: TimeInterval?
 }
 
 struct ActionItem: Identifiable, Codable, Hashable {
@@ -28,6 +29,8 @@ struct ActionItem: Identifiable, Codable, Hashable {
     var owner: String?
     var due: String?
     var done = false
+    var sourceID: UUID?
+    var ownerSpeakerID: Int?
 
     var isOpen: Bool { owner?.isEmpty ?? true }
 }
@@ -51,6 +54,7 @@ struct Meeting: Identifiable, Codable, Hashable {
     var segments: [Segment]
     var notes: MeetingNotes?
     var notesError: String?
+    var recordingWarning: String?
 
     func speaker(_ id: Int) -> Speaker {
         speakers.first { $0.id == id } ?? Speaker(id: id, name: "Speaker \(id + 1)")

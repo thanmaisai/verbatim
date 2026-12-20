@@ -1,6 +1,5 @@
 import AVFoundation
 import Observation
-import Speech
 
 /// The microphone iOS is recording from right now.
 struct MicSource: Equatable, Sendable {
@@ -179,152 +178,316 @@ final class AudioCapture: @unchecked Sendable {
     }
 }
 
-/// One live recording: mic, Apple's on-device SpeechAnalyzer, and who is talking.
+/// A single recording. All models are resolved before the microphone opens.
 @MainActor @Observable
 final class LiveSession {
     enum Phase: Equatable { case idle, preparing(String), recording, finishing, failed(String) }
 
     var phase: Phase = .idle
+    /// Locked-in transcript lines.
     var segments: [Segment] = []
+    /// Words still being heard; they may change until locked in.
     var volatileText = ""
     var levels: [Float] = Array(repeating: 0, count: 48)
     var startDate: Date?
-    var speakers: [Speaker] = [Speaker(id: 0, name: "You"), Speaker(id: 1, name: "Speaker 2")]
-    var currentSpeaker = 0
+    /// One meeting-wide identity per voice.
+    var speakers: [Speaker] = [Speaker(id: 0, name: "Speaker 1")]
     var mic: MicSource?
+    var warning: String?
+    /// Language Whisper heard last ("en", "hi").
+    var heardLanguage: String?
 
     private let capture = AudioCapture()
-    private var analyzer: SpeechAnalyzer?
-    private var inputBuilder: AsyncStream<AnalyzerInput>.Continuation?
-    private var resultsTask: Task<Void, Never>?
-    private var languageID = "en-IN"
+    private let sampleBuffer = SampleBuffer()
+    /// Locked-in Whisper pieces with meeting times, kept for speaker separation at the end.
+    private var pieces: [WhisperModel.Piece] = []
+    private var voiceTimeline = VoiceTimeline()
+    private var voiceWindow = VoiceWindow()
+    private var voiceNames = [Int: String]()
+    private var voiceTask: Task<Void, Never>?
+    private var lastVoiceEnd = 0.0
+    private var lastPreviewEnd = 0.0
+    private var previewID = 0
+    private var whisperLoop: Task<Void, Never>?
+
     let meetingID = UUID()
 
     static func audioURL(for id: UUID) -> URL {
         let dir = URL.documentsDirectory.appending(path: "audio")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        dir.excludeFromBackup()
         return dir.appending(path: "\(id.uuidString).caf")
     }
 
-    // MARK: Speakers
+    // MARK: Start
 
-    func addSpeaker() {
-        let id = (speakers.map(\.id).max() ?? -1) + 1
-        speakers.append(Speaker(id: id, name: "Speaker \(id + 1)"))
-        currentSpeaker = id
-    }
-
-    func rename(_ id: Int, to name: String) {
-        guard let i = speakers.firstIndex(where: { $0.id == id }), !name.isEmpty else { return }
-        speakers[i].name = name
-    }
-
-    // MARK: Recording
-
-    static func supportedLocale(_ id: String) async -> Locale? {
-        let supported = await SpeechTranscriber.supportedLocales
-        return supported.first { $0.identifier(.bcp47) == id }
-            ?? supported.first { $0.language.languageCode?.identifier == Locale(identifier: id).language.languageCode?.identifier }
-    }
-
-    func start(languageID: String) async {
-        self.languageID = languageID
+    func start() async {
         phase = .preparing("Getting the microphone…")
         guard await AVAudioApplication.requestRecordPermission() else {
             phase = .failed("Microphone access is off. Turn it on in Settings.")
             return
         }
+        guard WhisperModel.shared.isReady, Diarizer.shared.isReady else {
+            phase = .failed("Finish offline setup before recording.")
+            return
+        }
         do {
-            guard SpeechTranscriber.isAvailable else {
-                phase = .failed("Live transcription needs a real iPhone. The simulator has no speech engine.")
-                return
-            }
-            guard let locale = await Self.supportedLocale(languageID) else {
-                phase = .failed("\(languageID) speech is not supported on this phone.")
-                return
-            }
-            let transcriber = SpeechTranscriber(
-                locale: locale,
-                transcriptionOptions: [],
-                reportingOptions: [.volatileResults],
-                attributeOptions: [.audioTimeRange]
-            )
-            if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
-                phase = .preparing("Downloading \(locale.identifier) speech model (needs network once)…")
-                try await request.downloadAndInstall()
-            }
-            guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
-                phase = .failed("No audio format for the speech model.")
-                return
-            }
-            let analyzer = SpeechAnalyzer(modules: [transcriber])
-            let (stream, builder) = AsyncStream.makeStream(of: AnalyzerInput.self)
-            self.analyzer = analyzer
-            self.inputBuilder = builder
-
-            resultsTask = Task { [weak self] in
-                do {
-                    for try await result in transcriber.results {
-                        let text = String(result.text.characters)
-                        if result.isFinal { print("[speech] final: \(text)") }
-                        await MainActor.run { self?.handle(text: text, isFinal: result.isFinal) }
-                    }
-                } catch {
-                    await MainActor.run { self?.phase = .failed(error.localizedDescription) }
-                }
-            }
-
-            try await analyzer.start(inputSequence: stream)
-            capture.onSourceChange = { [weak self] source in Task { @MainActor in self?.mic = source } }
-            mic = try capture.start(
-                target: format,
-                recordTo: Self.audioURL(for: meetingID),
-                onLevel: { [weak self] level in Task { @MainActor in self?.push(level: level) } },
-                onBuffer: { buffer in builder.yield(AnalyzerInput(buffer: buffer)) }
-            )
+            try startWhisper()
             startDate = .now
             phase = .recording
+            whisperLoop = Task { [weak self] in
+                while let self, self.phase == .recording {
+                    await self.whisperTick()
+                    if self.phase == .recording { try? await Task.sleep(for: .milliseconds(150)) }
+                }
+            }
         } catch {
+            capture.stop()
             phase = .failed(error.localizedDescription)
         }
     }
 
-    private func handle(text: String, isFinal: Bool) {
-        if isFinal {
-            let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !clean.isEmpty {
-                let t = startDate.map { Date.now.timeIntervalSince($0) } ?? 0
-                segments.append(Segment(speakerID: currentSpeaker, text: clean, time: t))
+    private func startCapture(format: AVAudioFormat, onBuffer: @escaping @Sendable (AVAudioPCMBuffer) -> Void) throws {
+        capture.onSourceChange = { [weak self] source in Task { @MainActor in self?.mic = source } }
+        mic = try capture.start(
+            target: format,
+            recordTo: Self.audioURL(for: meetingID),
+            onLevel: { [weak self] level in Task { @MainActor in self?.push(level: level) } },
+            onBuffer: onBuffer
+        )
+    }
+
+    // MARK: Whisper (main path)
+
+    #if DEBUG
+    /// Debug only: `-replay <file in Documents>` plays a recording through the pipeline
+    /// in real time instead of the mic, to test the whole flow on the phone.
+    static var replayName: String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-replay"), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
+    var replayFinished = false
+
+    private func startReplay(_ name: String) throws {
+        let src = URL.documentsDirectory.appending(path: name)
+        guard let samples = Diarizer.load(src) else {
+            throw NSError(domain: "Replay", code: 1, userInfo: [NSLocalizedDescriptionKey: "Cannot read \(name)."])
+        }
+        try? FileManager.default.removeItem(at: Self.audioURL(for: meetingID))
+        try FileManager.default.copyItem(at: src, to: Self.audioURL(for: meetingID))
+        mic = MicSource(name: "Replay \(name)", kind: .other, sampleRate: SampleBuffer.rate)
+        let step = Int(SampleBuffer.rate / 10)
+        Task { [weak self, sampleBuffer] in
+            var i = 0
+            while i < samples.count {
+                sampleBuffer.append(Array(samples[i ..< min(i + step, samples.count)]))
+                i += step
+                try? await Task.sleep(for: .milliseconds(100))
             }
-            volatileText = ""
-        } else {
-            volatileText = text
+            self?.replayFinished = true
         }
     }
+    #endif
+
+    private func startWhisper() throws {
+        #if DEBUG
+        if let name = Self.replayName {
+            try startReplay(name)
+            return
+        }
+        #endif
+        guard let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: SampleBuffer.rate, channels: 1, interleaved: false) else {
+            throw NSError(domain: "Audio", code: 3, userInfo: [NSLocalizedDescriptionKey: "Cannot make a 16 kHz format."])
+        }
+        try startCapture(format: format) { [sampleBuffer] buffer in
+            sampleBuffer.append(Self.floats(buffer))
+        }
+    }
+
+    private func whisperTick() async {
+        let (samples, start) = sampleBuffer.snapshot()
+        let duration = Double(samples.count) / SampleBuffer.rate
+        guard duration >= 1.15, start + duration - lastPreviewEnd >= 0.85 else { return }
+        if duration >= 5, let cut = SampleBuffer.cutPoint(samples, minSeconds: 4, force: duration >= 12) {
+            await lockIn(Array(samples.prefix(Int(cut * SampleBuffer.rate))), start: start)
+            sampleBuffer.consume(seconds: cut)
+            volatileText = ""
+            return
+        }
+        guard let audio = SampleBuffer.speech(samples) else {
+            // Keep a little context for a word beginning at the end of this window.
+            if duration > 2 { sampleBuffer.consume(seconds: duration - 0.35) }
+            return
+        }
+        lastPreviewEnd = start + duration
+        let id = previewID
+        defer { previewID += 1 }
+        do {
+            let result = try await WhisperModel.shared.transcribe(audio, preview: true) { [weak self] text in
+                Task { @MainActor in
+                    guard let self, self.previewID == id, self.phase == .recording else { return }
+                    self.volatileText = text
+                }
+            }
+            let text = result.pieces.map(\.text).joined(separator: " ")
+            if !text.isEmpty { volatileText = text }
+            heardLanguage = result.language
+        } catch {
+            warning = "Live preview paused. Retrying with the full phrase."
+        }
+    }
+
+    private func lockIn(_ samples: [Float], start: Double) async {
+        guard let audio = SampleBuffer.speech(samples) else { return }
+        do {
+            let result = try await WhisperModel.shared.transcribe(audio, preview: false)
+            heardLanguage = result.language
+            let committed = result.pieces.map {
+                WhisperModel.Piece(start: start + $0.start, end: start + $0.end, text: $0.text)
+            }
+            pieces += committed
+            var pending = Self.lines(from: committed, turns: [])
+            for i in pending.indices { pending[i].speakerID = -1 }
+            segments += pending
+            if phase == .recording { refreshVoices(samples, start: start) }
+            if warning?.hasPrefix("Live preview") == true { warning = nil }
+        } catch {
+            warning = "Part of the recording could not be transcribed at \(start.clock)."
+        }
+    }
+
+    /// Run independently from Whisper so previews don't wait on clustering.
+    private func refreshVoices(_ samples: [Float], start: Double) {
+        voiceWindow.append(samples, at: start)
+        let end = start + Double(samples.count) / SampleBuffer.rate
+        guard voiceTask == nil, end - lastVoiceEnd >= 10, !pieces.isEmpty else { return }
+        lastVoiceEnd = end
+        let window = voiceWindow
+        let count = pieces.count
+        voiceTask = Task { [weak self] in
+            let input = window.input()
+            let turns = await Diarizer.shared.turns(samples: input.samples)
+            guard let self else { return }
+            defer { self.voiceTask = nil }
+            guard self.phase == .recording, !turns.isEmpty else { return }
+            let aligned = turns.map {
+                VoiceTurn(speaker: $0.speaker, start: $0.start + input.offset, end: $0.end + input.offset)
+            }
+            self.voiceTimeline.update(aligned, from: window.start, references: input.references)
+            guard !self.voiceTimeline.turns.isEmpty else { return }
+            self.voiceWindow.remember(self.voiceTimeline.turns)
+            self.label(Array(self.pieces.prefix(count)))
+            var pending = Self.lines(from: Array(self.pieces.dropFirst(count)), turns: [])
+            for i in pending.indices { pending[i].speakerID = -1 }
+            self.segments += pending
+        }
+    }
+
+    private func label(_ words: [WhisperModel.Piece]) {
+        segments = Self.lines(from: words, turns: voiceTimeline.turns)
+        let ids = Set(segments.map(\.speakerID))
+        if ids.count > 1 {
+            voiceNames = SpeakerNames.infer(segments, known: voiceNames)
+        }
+        speakers = ids.sorted().map { Speaker(id: $0, name: voiceNames[$0] ?? "Speaker \($0 + 1)") }
+    }
+
+    /// Turns pieces into readable transcript lines. Each piece goes to the speaker who
+    /// talks most during it; neighbouring pieces from one speaker are joined.
+    static func lines(from pieces: [WhisperModel.Piece], turns: [Diarizer.Turn]) -> [Segment] {
+        var out: [Segment] = []
+        var lastEnd = 0.0
+        var first = 0
+        for p in pieces {
+            var who = 0
+            if !turns.isEmpty {
+                var talk: [Int: Double] = [:]
+                while first + 1 < turns.count && turns[first + 1].end <= p.start { first += 1 }
+                for t in turns[first...] {
+                    if t.start > p.end { break }
+                    let overlap = min(p.end, t.end) - max(p.start, t.start)
+                    if overlap > 0 { talk[t.speaker, default: 0] += overlap }
+                }
+                // No overlap (timing drift): take the nearest turn.
+                let middle = (p.start + p.end) / 2
+                let nearby = turns[first...min(first + 1, turns.count - 1)]
+                func distance(_ t: Diarizer.Turn) -> Double { max(0, t.start - middle, middle - t.end) }
+                who = talk.max { a, b in a.value == b.value ? a.key > b.key : a.value < b.value }?.key
+                    ?? nearby.min { distance($0) < distance($1) }?.speaker ?? 0
+            }
+            if let last = out.last, last.speakerID == who, p.start - lastEnd < 3, last.text.count < 400 {
+                let space = p.text.first?.isPunctuation == true ? "" : " "
+                out[out.count - 1].text += space + p.text
+                out[out.count - 1].endTime = p.end
+            } else {
+                out.append(Segment(speakerID: who, text: p.text, time: p.start, endTime: p.end))
+            }
+            lastEnd = p.end
+        }
+        return out
+    }
+
+    /// 16 kHz samples as Float, whatever sample type the format uses.
+    nonisolated private static func floats(_ buffer: AVAudioPCMBuffer) -> [Float] {
+        let n = Int(buffer.frameLength)
+        if let f = buffer.floatChannelData?[0] { return Array(UnsafeBufferPointer(start: f, count: n)) }
+        if let i = buffer.int16ChannelData?[0] {
+            return UnsafeBufferPointer(start: i, count: n).map { Float($0) / 32768 }
+        }
+        return []
+    }
+
+    // MARK: Stop
 
     private func push(level: Float) {
         levels.removeFirst()
         levels.append(min(1, level * 12))
     }
 
-    /// Stops the mic, flushes the last words, and returns the meeting (no notes yet).
+    /// Stops the mic, transcribes the last words, separates speakers, and returns the
+    /// meeting (no notes yet). Always returns what was recorded, however short.
     func stop() async -> Meeting {
         phase = .finishing
         capture.stop()
-        inputBuilder?.finish()
-        try? await analyzer?.finalizeAndFinishThroughEndOfInput()
-        await resultsTask?.value
-        if !volatileText.isEmpty { handle(text: volatileText, isFinal: true) }
         let start = startDate ?? .now
+        let duration = Date.now.timeIntervalSince(start)
+        await voiceTask?.value
+        async let speakerTurns = Diarizer.shared.turns(audioAt: Self.audioURL(for: meetingID))
+        await whisperLoop?.value
+        whisperLoop = nil
+        // Lock in everything left, in chunks Whisper can take, cut at pauses.
+        while true {
+            let (samples, chunkStart) = sampleBuffer.snapshot()
+            let seconds = Double(samples.count) / SampleBuffer.rate
+            guard seconds > 0.3 else { break }
+            let cut = seconds < 20 ? seconds : (SampleBuffer.cutPoint(samples, minSeconds: 12, force: true) ?? seconds)
+            await lockIn(Array(samples.prefix(Int(cut * SampleBuffer.rate))), start: chunkStart)
+            sampleBuffer.consume(seconds: cut)
+        }
+        volatileText = ""
+        // Speaker separation on the saved recording.
+        let turns = await speakerTurns
+        if !turns.isEmpty {
+            voiceTimeline.update(turns, from: 0)
+            label(pieces)
+        } else if !pieces.isEmpty {
+            warning = "Could not separate voices. Speaker labels are unavailable."
+            speakers = [Speaker(id: 0, name: "Unknown")]
+            segments = Self.lines(from: pieces, turns: [])
+        }
+        if speakers.isEmpty { speakers = [Speaker(id: 0, name: "Unknown")] }
+        print("[live] \(String(format: "%.0f", duration))s, \(segments.count) lines, \(speakers.count) speakers")
         let used = Set(segments.map(\.speakerID))
         return Meeting(
             id: meetingID,
             title: "Meeting \(start.formatted(date: .abbreviated, time: .shortened))",
             date: start,
-            duration: Date.now.timeIntervalSince(start),
-            languageID: languageID,
-            speakers: speakers.filter { used.contains($0.id) },
-            segments: segments
+            duration: duration,
+            languageID: "auto",
+            speakers: speakers.filter { used.contains($0.id) }.isEmpty ? [speakers[0]] : speakers.filter { used.contains($0.id) },
+            segments: segments,
+            recordingWarning: warning
         )
     }
 }
