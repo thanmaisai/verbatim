@@ -20,6 +20,7 @@ struct Segment: Identifiable, Codable, Hashable {
     /// Seconds from the start of the meeting.
     var time: TimeInterval
     var endTime: TimeInterval?
+    var recovered: Bool?
 }
 
 struct ActionItem: Identifiable, Codable, Hashable {

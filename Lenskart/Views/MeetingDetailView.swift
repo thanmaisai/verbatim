@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 
 struct MeetingDetailView: View {
     let meetingID: UUID
@@ -7,6 +8,14 @@ struct MeetingDetailView: View {
     @State private var tab = Tab.summary
     @State private var generating: String?
     @State private var editingSpeakers = false
+    @State private var player: AVAudioPlayer?
+    @State private var playing: UUID?
+    @State private var playingRange: Range<TimeInterval> = 0..<1
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var playbackError = false
+    @State private var audioAvailable = false
+    @State private var editingLine: Segment?
 
     enum Tab: String, CaseIterable { case summary = "Summary", actions = "Actions", transcript = "Transcript" }
 
@@ -35,6 +44,7 @@ struct MeetingDetailView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .listSectionSpacing(14)
             .navigationTitle(meeting.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -57,6 +67,26 @@ struct MeetingDetailView: View {
                     VStack(spacing: 12) { ProgressView(); Text(generating).font(.headline) }
                         .padding(24)
                         .glassEffect(.regular, in: .rect(cornerRadius: 20))
+                }
+            }
+            .onAppear {
+                audioAvailable = FileManager.default.fileExists(atPath: LiveSession.audioURL(for: meetingID).path)
+            }
+            .onDisappear { stopPlayback() }
+            .onChange(of: scenePhase) { if scenePhase != .active { stopPlayback() } }
+            .onChange(of: tab) { stopPlayback() }
+            .alert("This audio clip is unavailable.", isPresented: $playbackError) {
+                Button("OK", role: .cancel) {}
+            }
+            .sheet(item: $editingLine) { line in
+                LineEditor(line: line) { corrected in
+                    guard var updated = store.meeting(meetingID),
+                          let index = updated.segments.firstIndex(where: { $0.id == corrected.id }) else { return }
+                    updated.segments[index] = corrected
+                    updated.notes = nil
+                    updated.notesError = nil
+                    store.upsert(updated)
+                    regenerate(updated)
                 }
             }
             .sheet(isPresented: $editingSpeakers) { SpeakerEditor(meetingID: meetingID) }
@@ -138,19 +168,36 @@ struct MeetingDetailView: View {
                 Text(a.task).strikethrough(a.done).foregroundStyle(a.done ? .secondary : .primary)
                 HStack(spacing: 8) {
                     if let owner = a.owner {
-                        Tag(owner, systemImage: "person.fill").foregroundStyle(.blue)
+                        let person = m.speakers.first { $0.id == a.ownerSpeakerID }
+                            ?? m.speakers.first { $0.name == owner }
+                        Tag(owner, systemImage: "person.fill")
+                            .foregroundStyle(person.map { accent(for: $0) } ?? .secondary)
                     } else {
                         Tag("Open", systemImage: "person.crop.circle.badge.questionmark").foregroundStyle(.orange)
                     }
                     if let due = a.due {
-                        Tag(due, systemImage: "calendar").foregroundStyle(.red)
+                        Tag(due, systemImage: "calendar").foregroundStyle(.secondary)
                     }
                 }
                 .font(.caption.weight(.medium))
                 if let source = m.segments.first(where: { $0.id == a.sourceID }) {
-                    DisclosureGroup("Source · \(m.speaker(source.speakerID).name) · \(source.time.clock)") {
-                        Text(source.text).font(.subheadline).foregroundStyle(.secondary)
-                    }.font(.caption)
+                    let speaker = m.speaker(source.speakerID)
+                    HStack(spacing: 8) {
+                        DisclosureGroup {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(source.text).font(.subheadline)
+                                recoveryLabel(source)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.bottom, 6)
+                        } label: {
+                            Text("Source · \(speaker.name) · \(source.time.clock)")
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.secondary)
+                        }
+                        .tint(.secondary)
+                        playbackButton(source, speaker: speaker, id: a.id)
+                    }
                 }
             }
         }
@@ -161,11 +208,142 @@ struct MeetingDetailView: View {
 
     @ViewBuilder private func transcript(_ m: Meeting) -> some View {
         Section {
-            ForEach(m.segments) { s in
-                TranscriptRow(speaker: m.speaker(s.speakerID), text: s.text, time: s.time)
-                    .listRowSeparator(.hidden)
+            ForEach(m.segments) { line in
+                let speaker = m.speaker(line.speakerID)
+                let active = playing == line.id
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 10) {
+                        SpeakerAvatar(speaker: speaker, size: 32)
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 8) {
+                                Text(speaker.name).font(.headline)
+                                timestamp(line)
+                            }.fixedSize(horizontal: true, vertical: false)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(speaker.name).font(.headline)
+                                timestamp(line)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        playbackButton(line, speaker: speaker, id: line.id)
+                    }
+                    Text(line.text)
+                        .font(.body)
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                    recoveryLabel(line)
+                }
+                .padding(.leading, 16)
+                .padding(.trailing, 12)
+                .padding(.top, audioAvailable ? 8 : 14)
+                .padding(.bottom, 16)
+                .background {
+                    let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    shape.fill(Color(.secondarySystemGroupedBackground))
+                    if active {
+                        shape.fill(speaker.color.opacity(colorScheme == .dark ? 0.15 : 0.07))
+                        shape.strokeBorder(speaker.color.opacity(0.35), lineWidth: 1)
+                    }
+                }
+                .contextMenu {
+                    Button("Correct transcript") {
+                        stopPlayback()
+                        editingLine = line
+                    }
+                    .disabled(generating != nil)
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 5, leading: 0, bottom: 5, trailing: 0))
+                .listRowSeparator(.hidden)
             }
         }
+    }
+
+    private func timestamp(_ line: Segment) -> some View {
+        Text(line.time.clock).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+    }
+
+    @ViewBuilder private func recoveryLabel(_ line: Segment) -> some View {
+        if line.recovered == true {
+            Tag("Recovered from audio", systemImage: "waveform")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func accent(for speaker: Speaker) -> Color {
+        speaker.color.mix(with: .primary, by: colorScheme == .dark ? 0.20 : 0.30)
+    }
+
+    /// Each button owns its playback state, even if several actions cite one line.
+    @ViewBuilder private func playbackButton(_ line: Segment, speaker: Speaker, id: UUID) -> some View {
+        if audioAvailable {
+            let active = playing == id
+            let tint = accent(for: speaker)
+            Button {
+                if active { stopPlayback() } else { play(line, id: id) }
+            } label: {
+                ZStack {
+                    Circle().fill(speaker.color.opacity(active ? 0.21 : 0.12))
+                    if active, let player {
+                        TimelineView(.periodic(from: .now, by: 0.1)) { _ in
+                            let duration = playingRange.upperBound - playingRange.lowerBound
+                            let fraction = (player.currentTime - playingRange.lowerBound) / duration
+                            Circle().trim(from: 0, to: min(1, max(0, fraction)))
+                                .stroke(tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                                .rotationEffect(.degrees(-90))
+                        }
+                    }
+                    Image(systemName: active ? "stop.fill" : "play.fill")
+                        .font(.system(size: 13, weight: .semibold))
+                        .offset(x: active ? 0 : 1)
+                        .foregroundStyle(tint)
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                .frame(width: 34, height: 34)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(generating != nil)
+            .accessibilityLabel(active ? "Stop playback" : "Play \(speaker.name) at \(line.time.clock)")
+        }
+    }
+
+    private func play(_ line: Segment, id: UUID) {
+        stopPlayback()
+        do {
+            let audio = try AVAudioPlayer(contentsOf: LiveSession.audioURL(for: meetingID))
+            let start = max(0, line.time - 0.25)
+            let end = min(audio.duration, max(line.time + 0.5, line.endTime ?? line.time + 8) + 0.35)
+            guard end > start else { playbackError = true; return }
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .spokenAudio)
+            try session.setActive(true)
+            player = audio
+            audio.currentTime = start
+            guard audio.play() else { stopPlayback(); playbackError = true; return }
+            playingRange = start..<end
+            playing = id
+            Task { @MainActor in
+                while player === audio && audio.isPlaying && audio.currentTime < end {
+                    try? await Task.sleep(for: .milliseconds(50))
+                }
+                if player === audio { stopPlayback() }
+            }
+        } catch {
+            stopPlayback()
+            playbackError = true
+        }
+    }
+
+    private func stopPlayback() {
+        guard let player else { return }
+        player.stop()
+        self.player = nil
+        playing = nil
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     // MARK: Helpers
@@ -192,8 +370,9 @@ struct MeetingDetailView: View {
     }
 
     private func regenerate(_ m: Meeting) {
+        stopPlayback()
+        generating = "Writing notes…"
         Task {
-            generating = "Writing notes…"
             var m = m
             do {
                 let r = try await NotesEngine.generate(for: m) { generating = $0 }
@@ -203,7 +382,7 @@ struct MeetingDetailView: View {
             } catch {
                 m.notesError = error.localizedDescription
             }
-            store.upsert(m)
+            if store.meeting(m.id)?.segments == m.segments { store.upsert(m) }
             generating = nil
         }
     }
@@ -248,5 +427,36 @@ private struct SpeakerEditor: View {
             }
         }
         .presentationDetents([.medium])
+    }
+}
+
+private struct LineEditor: View {
+    @State var line: Segment
+    var save: (Segment) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("What was said", text: $line.text, axis: .vertical).lineLimit(3...12)
+                } footer: {
+                    Text("Saving replaces the notes and action list, including checkmarks. The audio stays unchanged.")
+                }
+            }
+            .navigationTitle("Correct transcript")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save & rewrite") {
+                        line.text = line.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                        line.recovered = false
+                        save(line)
+                        dismiss()
+                    }.disabled(line.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
     }
 }

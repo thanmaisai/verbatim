@@ -64,6 +64,7 @@ struct VoiceWindow {
     private var audio = [Float]()
     private var endFrame = 0
     private var examples = [Int: [Float]]()
+    private var lastClearEnd = [Int: Double]()
 
     mutating func append(_ samples: [Float], at start: Double) {
         let frame = Int((start * Double(Self.rate)).rounded())
@@ -84,7 +85,8 @@ struct VoiceWindow {
         var samples = [Float]()
         var references = [VoiceTurn]()
         for id in examples.keys.sorted() {
-            guard let sample = examples[id] else { continue }
+            // The rolling window already contains this voice while the turn overlaps.
+            guard (lastClearEnd[id] ?? 0) < start + 0.5, let sample = examples[id] else { continue }
             let from = Double(samples.count) / Double(Self.rate)
             samples += sample
             references.append(VoiceTurn(speaker: id, start: from, end: Double(samples.count) / Double(Self.rate)))
@@ -98,6 +100,7 @@ struct VoiceWindow {
 
     mutating func remember(_ turns: [VoiceTurn]) {
         for turn in turns where turn.start >= start && turn.end - turn.start >= 2 {
+            lastClearEnd[turn.speaker] = turn.end
             let a = max(0, Int((turn.start - start + 0.15) * Double(Self.rate)))
             let b = min(audio.count, a + Self.rate * 4, Int((turn.end - start - 0.15) * Double(Self.rate)))
             guard b - a > (examples[turn.speaker]?.count ?? 0),

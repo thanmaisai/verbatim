@@ -94,6 +94,8 @@ private func turn(_ id: Int, _ text: String, at start: Double) -> Segment {
     window.append(audio, at: 0)
     timeline.update([VoiceTurn(speaker: 5, start: 0, end: 4)], from: 0)
     window.remember(timeline.turns)
+    #expect(window.input().references.isEmpty)
+    #expect(window.input().samples.count == audio.count)
     window.append(audio, at: 3500)
     let sample = window.input()
     let reference = try #require(sample.references.first)

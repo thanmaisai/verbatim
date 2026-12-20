@@ -37,7 +37,7 @@ final class MeetingStore {
 
     func delete(_ ids: [UUID]) {
         for id in ids {
-            try? FileManager.default.removeItem(at: LiveSession.audioURL(for: id))
+            LiveSession.removeAudio(for: id)
         }
         meetings.removeAll { ids.contains($0.id) }
         save()

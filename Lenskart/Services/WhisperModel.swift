@@ -92,12 +92,21 @@ final class WhisperModel {
         }
     }
 
-    struct Piece { var start: Double; var end: Double; var text: String }
+    struct Piece {
+        var start: Double
+        var end: Double
+        var text: String
+        var recovered = false
+    }
 
-    struct Result { var language: String?; var pieces: [Piece] }
+    struct Result {
+        var language: String?
+        var pieces: [Piece]
+        var reliable: Bool
+    }
 
     /// Previews stream text as decoding proceeds. Only committed audio needs word alignment.
-    func transcribe(_ samples: [Float], preview: Bool, language: String? = nil,
+    func transcribe(_ samples: [Float], preview: Bool, language: String? = nil, reviewing: Bool = false,
                     update: (@Sendable (String) -> Void)? = nil) async throws -> Result {
         guard let pipe else { throw WhisperError.modelsUnavailable("Speech model is not loaded.") }
         var options = DecodingOptions()
@@ -105,7 +114,7 @@ final class WhisperModel {
         options.detectLanguage = language == nil
         // Avoid reusing an English prefill while detecting Hindi in this window.
         options.usePrefillCache = language != nil
-        options.temperatureFallbackCount = preview ? 0 : 1
+        options.temperatureFallbackCount = preview || reviewing ? 0 : 1
         options.skipSpecialTokens = true
         options.withoutTimestamps = preview
         options.wordTimestamps = !preview
@@ -132,11 +141,15 @@ final class WhisperModel {
             }
             return [Piece(start: min(duration, Double(seg.start)), end: min(duration, Double(seg.end)), text: text)]
         }
-        if !preview && pieces.isEmpty && language == nil {
+        if !preview && !reviewing && pieces.isEmpty && language == nil {
             let other = results.first?.language == "hi" ? "en" : "hi"
             return try await transcribe(samples, preview: false, language: other)
         }
-        return Result(language: results.first?.language ?? language, pieces: pieces)
+        let segments = results.flatMap(\.segments)
+        let reliable = !segments.isEmpty && segments.allSatisfy {
+            $0.avgLogprob >= -0.55 && $0.noSpeechProb < 0.4 && $0.compressionRatio < 2.2
+        }
+        return Result(language: results.first?.language ?? language, pieces: pieces, reliable: reliable)
     }
 
     /// Strips leftover tokens and the stock phrases Whisper invents on silence.

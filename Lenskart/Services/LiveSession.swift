@@ -52,7 +52,8 @@ struct MicSource: Equatable, Sendable {
 /// at the best quality that device allows, and keeps recording if the mic changes mid-meeting.
 final class AudioCapture: @unchecked Sendable {
     private let engine = AVAudioEngine()
-    private var file: AVAudioFile?
+    private var recording: Recording?
+    private(set) var fileWarning: String?
     private var target: AVAudioFormat?
     private var onLevel: (@Sendable (Float) -> Void)?
     private var onBuffer: (@Sendable (AVAudioPCMBuffer) -> Void)?
@@ -79,8 +80,8 @@ final class AudioCapture: @unchecked Sendable {
         try session.setActive(true)
 
         if let url {
-            file = try AVAudioFile(forWriting: url, settings: target.settings,
-                                   commonFormat: target.commonFormat, interleaved: target.isInterleaved)
+            let keepSource = UserDefaults.standard.object(forKey: Recording.sourceKey) as? Bool ?? true
+            recording = try Recording(url: url, target: target, keepSource: keepSource)
         }
         running = true
         try configureAndStart()
@@ -94,7 +95,8 @@ final class AudioCapture: @unchecked Sendable {
         observers = []
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
-        file = nil  // closes the audio file
+        fileWarning = recording?.finish()
+        recording = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
@@ -120,7 +122,8 @@ final class AudioCapture: @unchecked Sendable {
         }
         print("[audio] \(source.name) \(source.rateText) vp=\(wantVP) input=\(inFormat) target=\(target)")
 
-        input.installTap(onBus: 0, bufferSize: 4096, format: inFormat) { [weak self] buffer, _ in
+        recording?.startRoute(inFormat)
+        input.installTap(onBus: 0, bufferSize: 4096, format: inFormat) { [recording] buffer, _ in
             if let ch = buffer.floatChannelData?[0] {
                 let n = Int(buffer.frameLength)
                 var sum: Float = 0
@@ -140,7 +143,7 @@ final class AudioCapture: @unchecked Sendable {
             }
             if let err { print("[audio] convert error \(err)"); return }
             if out.frameLength > 0 {
-                try? self?.file?.write(from: out)
+                recording?.write(input: buffer, converted: out)
                 onBuffer(out)
             }
         }
@@ -219,6 +222,12 @@ final class LiveSession {
         return dir.appending(path: "\(id.uuidString).caf")
     }
 
+    static func removeAudio(for id: UUID) {
+        let url = audioURL(for: id)
+        try? FileManager.default.removeItem(at: url)
+        try? FileManager.default.removeItem(at: Recording.sources(for: url))
+    }
+
     // MARK: Start
 
     func start() async {
@@ -243,6 +252,7 @@ final class LiveSession {
             }
         } catch {
             capture.stop()
+            Self.removeAudio(for: meetingID)
             phase = .failed(error.localizedDescription)
         }
     }
@@ -416,12 +426,12 @@ final class LiveSession {
                 who = talk.max { a, b in a.value == b.value ? a.key > b.key : a.value < b.value }?.key
                     ?? nearby.min { distance($0) < distance($1) }?.speaker ?? 0
             }
-            if let last = out.last, last.speakerID == who, p.start - lastEnd < 3, last.text.count < 400 {
+            if let last = out.last, last.speakerID == who, (last.recovered == true) == p.recovered, p.start - lastEnd < 3, last.text.count < 400 {
                 let space = p.text.first?.isPunctuation == true ? "" : " "
                 out[out.count - 1].text += space + p.text
                 out[out.count - 1].endTime = p.end
             } else {
-                out.append(Segment(speakerID: who, text: p.text, time: p.start, endTime: p.end))
+                out.append(Segment(speakerID: who, text: p.text, time: p.start, endTime: p.end, recovered: p.recovered))
             }
             lastEnd = p.end
         }
@@ -470,6 +480,7 @@ final class LiveSession {
         let turns = await speakerTurns
         if !turns.isEmpty {
             voiceTimeline.update(turns, from: 0)
+            pieces = await AudioReview.recover(url: Self.audioURL(for: meetingID), turns: turns, words: pieces)
             label(pieces)
         } else if !pieces.isEmpty {
             warning = "Could not separate voices. Speaker labels are unavailable."
@@ -478,6 +489,7 @@ final class LiveSession {
         }
         if speakers.isEmpty { speakers = [Speaker(id: 0, name: "Unknown")] }
         print("[live] \(String(format: "%.0f", duration))s, \(segments.count) lines, \(speakers.count) speakers")
+        if let issue = capture.fileWarning { warning = [issue, warning].compactMap { $0 }.joined(separator: " ") }
         let used = Set(segments.map(\.speakerID))
         return Meeting(
             id: meetingID,

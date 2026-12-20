@@ -190,6 +190,7 @@ enum NotesEngine {
                                       sourceID: source?.id, ownerSpeakerID: person?.id))
         }
         actions.reverse()
+        includeDatedPromises(in: meeting, dropped: dropped, actions: &actions)
         // Preserve explicit unowned requests even when the model omits them.
         for segment in meeting.segments {
             for sentence in segment.text.split(whereSeparator: { ".!?।".contains($0) }) {
@@ -209,6 +210,46 @@ enum NotesEngine {
             actions: actions, openQuestions: cleanList(final.openQuestions), droppedIdeas: dropped)
     }
 
+    private static let month = #"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"#
+    private static let day = #"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|tomorrow|today|\d{1,2}(?:st|nd|rd|th)?\s+"# + month + "|" + month + #"\s+\d{1,2}(?:st|nd|rd|th)?)"#
+
+    /// The model can omit a short promise between two questions. Only recover a
+    /// direct, affirmative statement with a verb, an object and a spoken deadline.
+    private static let datedPromise = try! NSRegularExpression(pattern:
+        #"(?i)^\s*(?:(?:yes|sure|okay|ok|haan)[,\s]+)?i(?: will|['’]ll)\s+((?:share|send|email|submit|draft|prepare|deliver|finish|review|check|update|book|publish|call|upload)\s+[^.!?।;]{2,100}?)\s+(?:(?:on|by)\s+)?("# + day + #")[.!।]?\s*$"#)
+
+    private static func includeDatedPromises(in meeting: Meeting, dropped: [String], actions: inout [ActionItem]) {
+        for (index, line) in meeting.segments.enumerated() {
+            let text = line.text
+            guard let match = datedPromise.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+                  let object = Range(match.range(at: 1), in: text), let due = Range(match.range(at: 2), in: text),
+                  let speaker = meeting.speakers.first(where: { $0.id == line.speakerID }),
+                  !["if", "unless", "maybe", "not", "instead", "might", "provided", "but"].contains(where: { contains($0, in: text) })
+            else { continue }
+            let task = String(text[object])
+            let terms = keywords(task).subtracting(["share","submit","draft","prepare","deliver","finish","review","book","publish","call","upload"])
+            guard !terms.isEmpty else { continue }
+            func related(_ other: String) -> Bool {
+                terms.contains { contains($0, in: other) }
+            }
+            let later = meeting.segments.dropFirst(index + 1)
+            guard !dropped.contains(where: related),
+                  !later.contains(where: { next in
+                      related(next.text) || ["cancel that", "forget that", "skip it", "drop it", "never mind", "scratch that"]
+                          .contains(where: { phrase in contains(phrase, in: next.text) })
+                  }) else { continue }
+            if let i = actions.firstIndex(where: { related($0.task) }) {
+                if actions[i].sourceID == line.id && actions[i].ownerSpeakerID == speaker.id && actions[i].due == nil {
+                    actions[i].due = String(text[due])
+                }
+                continue
+            }
+            let owner = clean(speaker.name)
+            actions.append(ActionItem(task: task.prefix(1).uppercased() + task.dropFirst(),
+                owner: owner, due: String(text[due]), sourceID: line.id, ownerSpeakerID: owner == nil ? nil : speaker.id))
+        }
+    }
+
     private static func keywords(_ task: String) -> Set<String> {
         let ignored: Set<String> = ["send", "will", "check", "update", "with", "from", "have", "this", "that",
                                     "next", "the", "and", "for", "our", "its", "their", "her", "his", "are", "should"]
@@ -223,8 +264,6 @@ enum NotesEngine {
     /// Give explicit date corrections priority over a stale date in generated notes.
     static func revisedDeadline(task: String, after source: Segment?, meeting: Meeting) -> (date: String, source: Segment)? {
         let terms = keywords(task)
-        let month = #"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"#
-        let day = #"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|tomorrow|today|\d{1,2}(?:st|nd|rd|th)?\s+"# + month + "|" + month + #"\s+\d{1,2}(?:st|nd|rd|th)?)"#
         let pattern = #"(?i)\b(?:deadline (?:is now|to|has moved to)|(?:move|shift|push|change)[^.!?]{1,60} to)\s+("# + day + #")\b|\b("# + day + #")\s+instead of\b"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
         for line in meeting.segments.reversed() where line.time >= (source?.time ?? 0) {

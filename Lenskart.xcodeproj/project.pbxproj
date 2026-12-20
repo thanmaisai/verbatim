@@ -12,6 +12,7 @@
 		1C345645825A4C95913AA3B1 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8A20C1E0ADDC0AD7B549D623 /* WhisperKit */; };
 		244102B625C05632669D28E6 /* MeetingListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC57D893B77D01E392CF2DAB /* MeetingListView.swift */; };
 		2A1ED766624B42D8F8CA4A62 /* SpeakerNameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 871EB80BFB0003A918A78041 /* SpeakerNameTests.swift */; };
+		2F3289FFFAEB54FA2F6DABCE /* Recording.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C2C5D7D2336BF899101E171 /* Recording.swift */; };
 		51923C5A095F7B2B9BB0027A /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3868365E372B3BCDBA35C170 /* Models.swift */; };
 		5AC25224260EFAD60B046C3C /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = B53C64856ADC8CB920434315 /* Components.swift */; };
 		7C0FCF2AE980A28ED2B8C4CB /* MeetingDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17C43FF956924B4376FEF85F /* MeetingDetailView.swift */; };
@@ -24,6 +25,7 @@
 		C19116BB512DBA7968E663A3 /* LiveSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44929E6F6CD3C4D534905E78 /* LiveSession.swift */; };
 		C7D40F815936F8EC3212772A /* NotesEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BCE24DC2EED7EC728DCCD2E /* NotesEngine.swift */; };
 		CB459CD7EB6919B414D1D191 /* SpeakerKit in Frameworks */ = {isa = PBXBuildFile; productRef = FE22A3E2841E9976A06F2623 /* SpeakerKit */; };
+		CCFEE4789A9F4335A30125FA /* AudioReview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93FC396697D899CF2418B477 /* AudioReview.swift */; };
 		E68313815E32745F10EDB9D9 /* VoiceTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EB270AEA5BFE484C131A9C0 /* VoiceTimeline.swift */; };
 		E6EE79B72DFC10E0ACCDCDB6 /* SpeakerNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0162ACC588D3AA7B04B6D2E /* SpeakerNames.swift */; };
 		E746849CF751D046AF695BB2 /* Diarizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE7CAE2E4834338FFA2F3E93 /* Diarizer.swift */; };
@@ -50,9 +52,11 @@
 		36C06C739292D76797568C5A /* LocalTokenizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalTokenizer.swift; sourceTree = "<group>"; };
 		3868365E372B3BCDBA35C170 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		44929E6F6CD3C4D534905E78 /* LiveSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSession.swift; sourceTree = "<group>"; };
+		4C2C5D7D2336BF899101E171 /* Recording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recording.swift; sourceTree = "<group>"; };
 		86EEF2D76639A9655005522C /* Lenskart.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Lenskart.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		871EB80BFB0003A918A78041 /* SpeakerNameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeakerNameTests.swift; sourceTree = "<group>"; };
 		8EB270AEA5BFE484C131A9C0 /* VoiceTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTimeline.swift; sourceTree = "<group>"; };
+		93FC396697D899CF2418B477 /* AudioReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioReview.swift; sourceTree = "<group>"; };
 		A0162ACC588D3AA7B04B6D2E /* SpeakerNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeakerNames.swift; sourceTree = "<group>"; };
 		A6873A78348C929A82E57627 /* MeetingStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingStore.swift; sourceTree = "<group>"; };
 		AD5524B2AD8D712534820F09 /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
@@ -118,11 +122,13 @@
 		E3BEFC00BC7C651C85B470E3 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				93FC396697D899CF2418B477 /* AudioReview.swift */,
 				AE7CAE2E4834338FFA2F3E93 /* Diarizer.swift */,
 				44929E6F6CD3C4D534905E78 /* LiveSession.swift */,
 				36C06C739292D76797568C5A /* LocalTokenizer.swift */,
 				A6873A78348C929A82E57627 /* MeetingStore.swift */,
 				0BCE24DC2EED7EC728DCCD2E /* NotesEngine.swift */,
+				4C2C5D7D2336BF899101E171 /* Recording.swift */,
 				A0162ACC588D3AA7B04B6D2E /* SpeakerNames.swift */,
 				8EB270AEA5BFE484C131A9C0 /* VoiceTimeline.swift */,
 				B4130C0DD97E7B890F112381 /* WhisperModel.swift */,
@@ -262,6 +268,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CCFEE4789A9F4335A30125FA /* AudioReview.swift in Sources */,
 				5AC25224260EFAD60B046C3C /* Components.swift in Sources */,
 				E746849CF751D046AF695BB2 /* Diarizer.swift in Sources */,
 				8E55494B0FDF02DCEBD226D0 /* LenskartApp.swift in Sources */,
@@ -273,6 +280,7 @@
 				51923C5A095F7B2B9BB0027A /* Models.swift in Sources */,
 				C7D40F815936F8EC3212772A /* NotesEngine.swift in Sources */,
 				EE141B1AA78AB73DB99CDC47 /* RecordView.swift in Sources */,
+				2F3289FFFAEB54FA2F6DABCE /* Recording.swift in Sources */,
 				A6C80DA842A8C74245E8697E /* SampleData.swift in Sources */,
 				E6EE79B72DFC10E0ACCDCDB6 /* SpeakerNames.swift in Sources */,
 				E68313815E32745F10EDB9D9 /* VoiceTimeline.swift in Sources */,
