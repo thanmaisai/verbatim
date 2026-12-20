@@ -18,7 +18,11 @@ The full recording was made on an iPhone in airplane mode with Wi-Fi off.
 
 ## Architecture
 
-![Buddy Notes architecture: every step runs inside the iPhone](docs/media/architecture.svg)
+<p align="center">
+  <a href=".archify/architecture-buddy-notes-20261219-155152/buddy-notes-dark.svg">
+    <img src=".archify/architecture-buddy-notes-20261219-155152/buddy-notes-dark.svg" alt="Buddy Notes architecture: every step and model runs inside the iPhone, in airplane mode" width="900">
+  </a>
+</p>
 
 Three on-device models do the work. Everything else checks, aligns or stores their output.
 
