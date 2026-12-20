@@ -7,10 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		244102B625C05632669D28E6 /* MeetingListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC57D893B77D01E392CF2DAB /* MeetingListView.swift */; };
+		51923C5A095F7B2B9BB0027A /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3868365E372B3BCDBA35C170 /* Models.swift */; };
+		5AC25224260EFAD60B046C3C /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = B53C64856ADC8CB920434315 /* Components.swift */; };
+		7C0FCF2AE980A28ED2B8C4CB /* MeetingDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17C43FF956924B4376FEF85F /* MeetingDetailView.swift */; };
+		7F8269B342979690F42F6F28 /* MeetingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6873A78348C929A82E57627 /* MeetingStore.swift */; };
 		80DFE9CF929ED620436CBDAC /* LenskartTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 216010FF359F625CEE8FF66D /* LenskartTests.swift */; };
 		8D3482597B75CD9E28FC95B7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13C6A15163A34B95B18D821A /* Assets.xcassets */; };
 		8E55494B0FDF02DCEBD226D0 /* LenskartApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C06A9A1E511CBF0BF57063 /* LenskartApp.swift */; };
-		C05608E96F209FBF3C48648B /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 516DB559498CBC8E0064CD4C /* ContentView.swift */; };
+		A6C80DA842A8C74245E8697E /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5524B2AD8D712534820F09 /* SampleData.swift */; };
+		C19116BB512DBA7968E663A3 /* LiveSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44929E6F6CD3C4D534905E78 /* LiveSession.swift */; };
+		C7D40F815936F8EC3212772A /* NotesEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BCE24DC2EED7EC728DCCD2E /* NotesEngine.swift */; };
+		EE141B1AA78AB73DB99CDC47 /* RecordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B260C4E4EABB5CFB2CBA9C9 /* RecordView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -24,15 +32,32 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0BCE24DC2EED7EC728DCCD2E /* NotesEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesEngine.swift; sourceTree = "<group>"; };
 		13C6A15163A34B95B18D821A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		17C43FF956924B4376FEF85F /* MeetingDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingDetailView.swift; sourceTree = "<group>"; };
+		1B260C4E4EABB5CFB2CBA9C9 /* RecordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordView.swift; sourceTree = "<group>"; };
 		216010FF359F625CEE8FF66D /* LenskartTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LenskartTests.swift; sourceTree = "<group>"; };
 		2AD4ED70F57253F0A45944F3 /* LenskartTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LenskartTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		516DB559498CBC8E0064CD4C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		3868365E372B3BCDBA35C170 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		44929E6F6CD3C4D534905E78 /* LiveSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSession.swift; sourceTree = "<group>"; };
 		86EEF2D76639A9655005522C /* Lenskart.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Lenskart.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A6873A78348C929A82E57627 /* MeetingStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingStore.swift; sourceTree = "<group>"; };
+		AD5524B2AD8D712534820F09 /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
+		B53C64856ADC8CB920434315 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		CC57D893B77D01E392CF2DAB /* MeetingListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingListView.swift; sourceTree = "<group>"; };
 		D4C06A9A1E511CBF0BF57063 /* LenskartApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LenskartApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		0E129A36F54B767D84CA6DF8 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				3868365E372B3BCDBA35C170 /* Models.swift */,
+				AD5524B2AD8D712534820F09 /* SampleData.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
 		A501688C4329FD1CB2605C61 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -50,12 +75,35 @@
 			path = LenskartTests;
 			sourceTree = "<group>";
 		};
+		DF41E7BFDE0E8EC7E0264DCB /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				B53C64856ADC8CB920434315 /* Components.swift */,
+				17C43FF956924B4376FEF85F /* MeetingDetailView.swift */,
+				CC57D893B77D01E392CF2DAB /* MeetingListView.swift */,
+				1B260C4E4EABB5CFB2CBA9C9 /* RecordView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		E3BEFC00BC7C651C85B470E3 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				44929E6F6CD3C4D534905E78 /* LiveSession.swift */,
+				A6873A78348C929A82E57627 /* MeetingStore.swift */,
+				0BCE24DC2EED7EC728DCCD2E /* NotesEngine.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
 		EFFAB627027A756F79C45ED7 /* Lenskart */ = {
 			isa = PBXGroup;
 			children = (
 				13C6A15163A34B95B18D821A /* Assets.xcassets */,
-				516DB559498CBC8E0064CD4C /* ContentView.swift */,
 				D4C06A9A1E511CBF0BF57063 /* LenskartApp.swift */,
+				0E129A36F54B767D84CA6DF8 /* Models */,
+				E3BEFC00BC7C651C85B470E3 /* Services */,
+				DF41E7BFDE0E8EC7E0264DCB /* Views */,
 			);
 			path = Lenskart;
 			sourceTree = "<group>";
@@ -171,8 +219,16 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C05608E96F209FBF3C48648B /* ContentView.swift in Sources */,
+				5AC25224260EFAD60B046C3C /* Components.swift in Sources */,
 				8E55494B0FDF02DCEBD226D0 /* LenskartApp.swift in Sources */,
+				C19116BB512DBA7968E663A3 /* LiveSession.swift in Sources */,
+				7C0FCF2AE980A28ED2B8C4CB /* MeetingDetailView.swift in Sources */,
+				244102B625C05632669D28E6 /* MeetingListView.swift in Sources */,
+				7F8269B342979690F42F6F28 /* MeetingStore.swift in Sources */,
+				51923C5A095F7B2B9BB0027A /* Models.swift in Sources */,
+				C7D40F815936F8EC3212772A /* NotesEngine.swift in Sources */,
+				EE141B1AA78AB73DB99CDC47 /* RecordView.swift in Sources */,
+				A6C80DA842A8C74245E8697E /* SampleData.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -211,8 +267,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Lenskart;
+				INFOPLIST_KEY_CFBundleDisplayName = "Buddy Notes";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Buddy Notes listens to your meeting and transcribes it on this phone. Audio never leaves the device.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Speech is transcribed on this phone, offline.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIBackgroundModes = audio;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -273,7 +332,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -281,7 +340,7 @@
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_VERSION = 6.0;
+				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
 		};
@@ -292,8 +351,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Lenskart;
+				INFOPLIST_KEY_CFBundleDisplayName = "Buddy Notes";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Buddy Notes listens to your meeting and transcribes it on this phone. Audio never leaves the device.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Speech is transcribed on this phone, offline.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIBackgroundModes = audio;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -360,7 +422,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -369,7 +431,7 @@
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 6.0;
+				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
 		};

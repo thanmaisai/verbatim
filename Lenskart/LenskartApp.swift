@@ -2,9 +2,14 @@ import SwiftUI
 
 @main
 struct LenskartApp: App {
+    @State private var store = MeetingStore()
+    @State private var network = NetworkMonitor()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            MeetingListView()
+                .environment(store)
+                .environment(network)
         }
     }
 }
