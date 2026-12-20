@@ -117,7 +117,7 @@ private struct ModelStatusSection: View {
                         Button("Install or repair models", systemImage: "arrow.down.circle") {
                             installing = true
                             Task {
-                                await LenskartApp.prepare(install: true)
+                                await VerbatimApp.prepare(install: true)
                                 installing = false
                             }
                         }.buttonStyle(.borderedProminent)

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verbatim — Meeting notes, fully offline</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#000;--fg:#f5f5f7;--mute:#86868b;--card:#161618;--line:rgba(255,255,255,.1);
+--blue:#0a84ff;--purple:#bf5af2;--pink:#ff375f;--orange:#ff9f0a;--green:#30d158;
+--grad:linear-gradient(90deg,#0a84ff,#bf5af2 45%,#ff375f 80%,#ff9f0a)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.4}
+a{color:inherit;text-decoration:none}
+.g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+nav{position:sticky;top:0;z-index:20;backdrop-filter:saturate(180%) blur(20px);background:rgba(0,0,0,.72);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:52px;font-size:14px}
+nav b{font-weight:600;font-size:16px}
+nav div a{color:#c7c7cc;margin-left:28px}
+nav div a:hover{color:#fff}
+section{padding:120px 0}
+.eyebrow{font-size:19px;font-weight:600;color:var(--mute);margin-bottom:14px}
+h1{font-size:clamp(56px,10vw,128px);font-weight:700;letter-spacing:-.045em;line-height:1}
+h2{font-size:clamp(40px,6vw,76px);font-weight:700;letter-spacing:-.04em;line-height:1.05}
+.lead{font-size:clamp(20px,2.4vw,28px);color:var(--mute);font-weight:500;margin-top:22px;max-width:760px;line-height:1.35}
+.center{text-align:center}.center .lead{margin-left:auto;margin-right:auto}
+/* hero */
+.hero{padding:110px 0 70px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;width:900px;height:900px;border-radius:50%;background:#0a84ff;filter:blur(180px);opacity:.22;left:-300px;top:-400px}
+.hero:after{content:"";position:absolute;width:900px;height:900px;border-radius:50%;background:#ff375f;filter:blur(180px);opacity:.16;right:-300px;top:200px}
+.hero .wrap{position:relative;z-index:1}
+.pills{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:34px}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 20px;font-size:16px;font-weight:600}
+.pill i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:9px}
+.video{margin:56px auto 0;max-width:640px;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 90px rgba(10,132,255,.2)}
+.vcap{margin-top:14px;font-size:14px;color:var(--mute)}
+.video video{display:block;width:100%;background:#000}
+/* flow */
+.flow{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:56px}
+.fn{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px 30px;font-size:20px;font-weight:600;text-align:center}
+.fn small{display:block;color:var(--mute);font-size:14px;font-weight:500;margin-top:4px}
+.fa{color:#48484a;font-size:30px}
+/* shots */
+.shots{display:flex;gap:26px;overflow-x:auto;padding:50px 28px 40px;scroll-snap-type:x mandatory;margin-top:30px}
+.shots::-webkit-scrollbar{height:6px}.shots::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+.shot{flex:none;width:290px;scroll-snap-align:center}
+.shot img{width:100%;display:block;border-radius:40px;border:1px solid #2c2c2e;box-shadow:0 0 0 7px #0f0f10,0 30px 80px rgba(0,0,0,.6)}
+.shot h4{font-size:19px;font-weight:700;margin-top:26px}
+.shot p{font-size:15px;color:var(--mute);margin-top:4px}
+/* architecture */
+.arch{display:grid;grid-template-columns:1fr 360px;gap:36px;align-items:start;margin-top:56px}
+.diagram{background:#0a0a0c;border:1px solid var(--line);border-radius:30px;padding:18px;overflow:hidden}
+.diagram img{width:100%;display:block}
+.diagram a{display:block;text-align:right;font-size:14px;color:var(--blue);margin:10px 8px 0}
+aside{position:sticky;top:76px;display:grid;gap:16px}
+.model{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:26px}
+.model .tag{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--mute)}
+.model h3{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:8px 0 4px}
+.model .by{font-size:15px;font-weight:600}
+.model p{font-size:15px;color:var(--mute);margin-top:10px;line-height:1.4}
+.model ul{list-style:none;margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+.model li{font-size:12.5px;font-weight:600;background:#262629;border-radius:999px;padding:5px 11px}
+.m1{border-top:3px solid var(--green)}.m2{border-top:3px solid var(--purple)}.m3{border-top:3px solid var(--pink)}
+.m1 .by{color:var(--green)}.m2 .by{color:var(--purple)}.m3 .by{color:var(--pink)}
+.support{font-size:14px;color:var(--mute);padding:4px 8px;line-height:1.5}
+.support b{color:var(--fg);font-weight:600}
+/* rules */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:56px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:32px;padding:38px 32px}
+.card .k{font-size:44px;font-weight:700;letter-spacing:-.03em}
+.card h3{font-size:22px;margin-top:18px;font-weight:700}
+.card p{font-size:16px;color:var(--mute);margin-top:8px}
+footer{border-top:1px solid var(--line);padding:50px 0;color:var(--mute);font-size:14px;text-align:center}
+@media(max-width:980px){.arch{grid-template-columns:1fr}aside{position:static}.cards{grid-template-columns:1fr}nav div{display:none}section{padding:80px 0}}
+
+.req{max-width:860px;margin:56px auto 0;text-align:left;display:grid;gap:10px}
+.req div{display:flex;align-items:center;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 26px;font-size:18px;font-weight:600}
+.req b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--green);color:#000;display:flex;align-items:center;justify-content:center;font-size:15px}
+.req span{margin-left:auto;color:var(--mute);font-weight:500;font-size:15px;text-align:right}
+@media(max-width:980px){.req span{display:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>Verbatim</b><div><a href="#demo">Demo</a><a href="#brief">Brief</a><a href="#screens">Screens</a><a href="#architecture">Architecture</a><a href="#rules">Guarantees</a></div></div></nav>
+
+<header class="hero center" id="demo">
+  <div class="wrap">
+    <div class="eyebrow">smart glasses · iPhone · fully offline</div>
+    <h1 class="g">Verbatim.</h1>
+    <p class="lead">Wear the glasses. Have the meeting. Walk out to a summary, every decision and an action list — written on the phone, never uploaded.</p>
+    <div class="pills">
+      <span class="pill"><i style="background:var(--orange)"></i>Airplane mode</span>
+      <span class="pill"><i style="background:var(--blue)"></i>Live transcript</span>
+      <span class="pill"><i style="background:var(--purple)"></i>Who said what</span>
+      <span class="pill"><i style="background:var(--green)"></i>Hindi · English · Hinglish</span>
+    </div>
+    <div class="flow">
+      <div class="fn">Glasses<small>capture the room</small></div><span class="fa">›</span>
+      <div class="fn">Bluetooth<small>audio stream</small></div><span class="fa">›</span>
+      <div class="fn">iPhone<small>3 on-device models</small></div><span class="fa">›</span>
+      <div class="fn">Notes<small>summary · actions</small></div>
+    </div>
+    <div class="video"><video src="../docs/media/verbatim-demo.mp4" controls playsinline preload="metadata"></video></div>
+    <div class="vcap">Demo recorded on iPhone in airplane mode</div>
+  </div>
+</header>
+
+<section id="brief" style="padding-bottom:40px">
+  <div class="wrap center">
+    <div class="eyebrow">The brief</div>
+    <h2>Every requirement.<br><span class="g">On the phone.</span></h2>
+    <div class="req">
+      <div><b>✓</b>Fully offline<span>Airplane mode, no network entitlement</span></div>
+      <div><b>✓</b>Live transcript<span>Words on screen as people talk</span></div>
+      <div><b>✓</b>Who said what<span>SpeakerKit, quiet voices recovered</span></div>
+      <div><b>✓</b>Hindi · English · Hinglish<span>Per-window language detection</span></div>
+      <div><b>✓</b>Summary &amp; decisions<span>On-device LLM, dropped ideas kept apart</span></div>
+      <div><b>✓</b>Actions with owner &amp; date<span>No owner → Open, nothing invented</span></div>
+      <div><b>✓</b>Notes in under a minute<span>Summaries chunked, 10k words</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="wrap center">
+    <div class="eyebrow">The app</div>
+    <h2>From airplane mode<br><span class="g">to action list.</span></h2>
+  </div>
+  <div class="shots">
+    <div class="shot"><img src="../docs/media/screenshots/01-airplane-mode.jpg" alt=""><h4>Airplane mode</h4><p>Wi-Fi off, cellular off.</p></div>
+    <div class="shot"><img src="../docs/media/screenshots/02-ready-offline.jpg" alt=""><h4>Ready offline</h4><p>Models loaded from disk.</p></div>
+    <div class="shot"><img src="../docs/media/screenshots/03-live-transcript.jpg" alt=""><h4>Live transcript</h4><p>Words appear as people talk.</p></div>
+    <div class="shot"><img src="../docs/media/screenshots/04-on-device-processing.jpg" alt=""><h4>Writing notes</h4><p>On this phone. Nothing uploaded.</p></div>
+    <div class="shot"><img src="../docs/media/screenshots/05-speaker-transcript.jpg" alt=""><h4>Who said what</h4><p>Speaker labels, Hinglish intact.</p></div>
+    <div class="shot"><img src="../docs/media/screenshots/06-summary-decisions.jpg" alt=""><h4>Summary & decisions</h4><p>Every decision captured.</p></div>
+    <div class="shot"><img src="../docs/media/screenshots/07-actions-owners-open.jpg" alt=""><h4>Actions</h4><p>Owner, due date, or Open.</p></div>
+    <div class="shot"><img src="../docs/media/screenshots/08-dropped-ideas.jpg" alt=""><h4>Dropped ideas</h4><p>Raised, then dropped. Not a decision.</p></div>
+  </div>
+</section>
+
+<section id="architecture" style="padding-top:40px">
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow">Architecture</div>
+      <h2>Three models.<br><span class="g">Zero network.</span></h2>
+      <p class="lead">Every step runs inside the iPhone. Audio arrives from the glasses over Bluetooth and stays on the device.</p>
+    </div>
+    <div class="arch">
+      <div class="diagram">
+        <img src="../docs/architecture/verbatim-dark.svg" alt="Verbatim architecture">
+        <a href="../docs/architecture/verbatim-dark.svg" target="_blank">Open full size ↗</a>
+      </div>
+      <aside>
+        <div class="model m1"><div class="tag">MODEL 1 · SPEECH</div><h3>Whisper large-v3</h3><div class="by">WhisperKit · Core ML</div>
+          <p>Live speech to text. Detects Hindi or English per window and retries in the other, so Hinglish works. Preview every 150 ms.</p>
+          <ul><li>626 MB</li><li>Hindi</li><li>English</li><li>Hinglish</li></ul></div>
+        <div class="model m2"><div class="tag">MODEL 2 · SPEAKERS</div><h3>SpeakerKit</h3><div class="by">pyannote · Core ML</div>
+          <p>Who spoke when. Runs live on a rolling window, then again on the full recording at stop. Quiet voices are recovered by re-listening to gaps.</p>
+          <ul><li>Diarization</li><li>Quiet speakers</li></ul></div>
+        <div class="model m3"><div class="tag">MODEL 3 · NOTES</div><h3>Apple Foundation Models</h3><div class="by">On-device LLM · @Generable</div>
+          <p>Fills a typed schema: summary, key points, decisions, actions, dropped ideas, open questions. Long meetings are chunked and merged.</p>
+          <ul><li>10k words</li><li>Typed output</li></ul></div>
+        <div class="support"><b>Around the models:</b> AVAudioEngine 16 kHz capture · speech gate · local tokenizer (no Hub fallback) · rule checks · SwiftUI. iOS 26.</div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="rules" style="padding-top:40px">
+  <div class="wrap center">
+    <div class="eyebrow">Built to be trusted</div>
+    <h2>Nothing made up.</h2>
+    <div class="cards" style="text-align:left">
+      <div class="card"><div class="k" style="color:var(--orange)">Open</div><h3>No owner? Say so.</h3><p>Tasks nobody claimed are listed as Open, never assigned.</p></div>
+      <div class="card"><div class="k" style="color:var(--pink)">Checked</div><h3>Every date verified.</h3><p>Owners and dates must appear in the transcript. The latest correction wins.</p></div>
+      <div class="card"><div class="k" style="color:var(--blue)">Dropped</div><h3>Not a decision.</h3><p>Ideas raised and then abandoned are kept apart from decisions and actions.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>Verbatim · SwiftUI · WhisperKit · SpeakerKit · Apple Foundation Models · Nothing leaves the phone.</footer>
+</body>
+</html>

@@ -17,9 +17,9 @@
 		5AC25224260EFAD60B046C3C /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = B53C64856ADC8CB920434315 /* Components.swift */; };
 		7C0FCF2AE980A28ED2B8C4CB /* MeetingDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17C43FF956924B4376FEF85F /* MeetingDetailView.swift */; };
 		7F8269B342979690F42F6F28 /* MeetingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6873A78348C929A82E57627 /* MeetingStore.swift */; };
-		80DFE9CF929ED620436CBDAC /* LenskartTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 216010FF359F625CEE8FF66D /* LenskartTests.swift */; };
+		80DFE9CF929ED620436CBDAC /* VerbatimTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 216010FF359F625CEE8FF66D /* VerbatimTests.swift */; };
 		8D3482597B75CD9E28FC95B7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13C6A15163A34B95B18D821A /* Assets.xcassets */; };
-		8E55494B0FDF02DCEBD226D0 /* LenskartApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C06A9A1E511CBF0BF57063 /* LenskartApp.swift */; };
+		8E55494B0FDF02DCEBD226D0 /* VerbatimApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C06A9A1E511CBF0BF57063 /* VerbatimApp.swift */; };
 		A6C80DA842A8C74245E8697E /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5524B2AD8D712534820F09 /* SampleData.swift */; };
 		B509F6CFA55EFA6ACD0845A1 /* Tokenizers in Frameworks */ = {isa = PBXBuildFile; productRef = 07B091A3F8DC3C82586B7D74 /* Tokenizers */; };
 		C19116BB512DBA7968E663A3 /* LiveSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44929E6F6CD3C4D534905E78 /* LiveSession.swift */; };
@@ -38,7 +38,7 @@
 			containerPortal = 13181C31E2061C952194D73B /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = E830CA395A1E45D01C324F1B;
-			remoteInfo = Lenskart;
+			remoteInfo = Verbatim;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -47,13 +47,13 @@
 		13C6A15163A34B95B18D821A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		17C43FF956924B4376FEF85F /* MeetingDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingDetailView.swift; sourceTree = "<group>"; };
 		1B260C4E4EABB5CFB2CBA9C9 /* RecordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordView.swift; sourceTree = "<group>"; };
-		216010FF359F625CEE8FF66D /* LenskartTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LenskartTests.swift; sourceTree = "<group>"; };
-		2AD4ED70F57253F0A45944F3 /* LenskartTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LenskartTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		216010FF359F625CEE8FF66D /* VerbatimTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerbatimTests.swift; sourceTree = "<group>"; };
+		2AD4ED70F57253F0A45944F3 /* VerbatimTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VerbatimTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		36C06C739292D76797568C5A /* LocalTokenizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalTokenizer.swift; sourceTree = "<group>"; };
 		3868365E372B3BCDBA35C170 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		44929E6F6CD3C4D534905E78 /* LiveSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSession.swift; sourceTree = "<group>"; };
 		4C2C5D7D2336BF899101E171 /* Recording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recording.swift; sourceTree = "<group>"; };
-		86EEF2D76639A9655005522C /* Lenskart.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Lenskart.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		86EEF2D76639A9655005522C /* Verbatim.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Verbatim.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		871EB80BFB0003A918A78041 /* SpeakerNameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeakerNameTests.swift; sourceTree = "<group>"; };
 		8EB270AEA5BFE484C131A9C0 /* VoiceTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTimeline.swift; sourceTree = "<group>"; };
 		93FC396697D899CF2418B477 /* AudioReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioReview.swift; sourceTree = "<group>"; };
@@ -64,7 +64,7 @@
 		B4130C0DD97E7B890F112381 /* WhisperModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhisperModel.swift; sourceTree = "<group>"; };
 		B53C64856ADC8CB920434315 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		CC57D893B77D01E392CF2DAB /* MeetingListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingListView.swift; sourceTree = "<group>"; };
-		D4C06A9A1E511CBF0BF57063 /* LenskartApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LenskartApp.swift; sourceTree = "<group>"; };
+		D4C06A9A1E511CBF0BF57063 /* VerbatimApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerbatimApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -93,19 +93,19 @@
 		A501688C4329FD1CB2605C61 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				86EEF2D76639A9655005522C /* Lenskart.app */,
-				2AD4ED70F57253F0A45944F3 /* LenskartTests.xctest */,
+				86EEF2D76639A9655005522C /* Verbatim.app */,
+				2AD4ED70F57253F0A45944F3 /* VerbatimTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		CA2268CC3969BAC28966B011 /* LenskartTests */ = {
+		CA2268CC3969BAC28966B011 /* VerbatimTests */ = {
 			isa = PBXGroup;
 			children = (
-				216010FF359F625CEE8FF66D /* LenskartTests.swift */,
+				216010FF359F625CEE8FF66D /* VerbatimTests.swift */,
 				871EB80BFB0003A918A78041 /* SpeakerNameTests.swift */,
 			);
-			path = LenskartTests;
+			path = VerbatimTests;
 			sourceTree = "<group>";
 		};
 		DF41E7BFDE0E8EC7E0264DCB /* Views */ = {
@@ -136,23 +136,23 @@
 			path = Services;
 			sourceTree = "<group>";
 		};
-		EFFAB627027A756F79C45ED7 /* Lenskart */ = {
+		EFFAB627027A756F79C45ED7 /* Verbatim */ = {
 			isa = PBXGroup;
 			children = (
 				13C6A15163A34B95B18D821A /* Assets.xcassets */,
-				D4C06A9A1E511CBF0BF57063 /* LenskartApp.swift */,
+				D4C06A9A1E511CBF0BF57063 /* VerbatimApp.swift */,
 				0E129A36F54B767D84CA6DF8 /* Models */,
 				E3BEFC00BC7C651C85B470E3 /* Services */,
 				DF41E7BFDE0E8EC7E0264DCB /* Views */,
 			);
-			path = Lenskart;
+			path = Verbatim;
 			sourceTree = "<group>";
 		};
 		F853A5750EDCEE60ED606BED = {
 			isa = PBXGroup;
 			children = (
-				EFFAB627027A756F79C45ED7 /* Lenskart */,
-				CA2268CC3969BAC28966B011 /* LenskartTests */,
+				EFFAB627027A756F79C45ED7 /* Verbatim */,
+				CA2268CC3969BAC28966B011 /* VerbatimTests */,
 				A501688C4329FD1CB2605C61 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -160,9 +160,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		29B62959E9896482191502A5 /* LenskartTests */ = {
+		29B62959E9896482191502A5 /* VerbatimTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 30F759566AD050687F0E29D8 /* Build configuration list for PBXNativeTarget "LenskartTests" */;
+			buildConfigurationList = 30F759566AD050687F0E29D8 /* Build configuration list for PBXNativeTarget "VerbatimTests" */;
 			buildPhases = (
 				9F618275CBD66BE47272BA0C /* Sources */,
 			);
@@ -171,16 +171,16 @@
 			dependencies = (
 				938164501DC24C91AD020352 /* PBXTargetDependency */,
 			);
-			name = LenskartTests;
+			name = VerbatimTests;
 			packageProductDependencies = (
 			);
-			productName = LenskartTests;
-			productReference = 2AD4ED70F57253F0A45944F3 /* LenskartTests.xctest */;
+			productName = VerbatimTests;
+			productReference = 2AD4ED70F57253F0A45944F3 /* VerbatimTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		E830CA395A1E45D01C324F1B /* Lenskart */ = {
+		E830CA395A1E45D01C324F1B /* Verbatim */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = EFDDA83588BA4E94A9536C58 /* Build configuration list for PBXNativeTarget "Lenskart" */;
+			buildConfigurationList = EFDDA83588BA4E94A9536C58 /* Build configuration list for PBXNativeTarget "Verbatim" */;
 			buildPhases = (
 				FC401A8A2920BD5210564515 /* Sources */,
 				5DBBF1494B610A48B1496E5B /* Resources */,
@@ -190,14 +190,14 @@
 			);
 			dependencies = (
 			);
-			name = Lenskart;
+			name = Verbatim;
 			packageProductDependencies = (
 				8A20C1E0ADDC0AD7B549D623 /* WhisperKit */,
 				07B091A3F8DC3C82586B7D74 /* Tokenizers */,
 				FE22A3E2841E9976A06F2623 /* SpeakerKit */,
 			);
-			productName = Lenskart;
-			productReference = 86EEF2D76639A9655005522C /* Lenskart.app */;
+			productName = Verbatim;
+			productReference = 86EEF2D76639A9655005522C /* Verbatim.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -219,7 +219,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 3AF2C755958B7BED47D02C52 /* Build configuration list for PBXProject "Lenskart" */;
+			buildConfigurationList = 3AF2C755958B7BED47D02C52 /* Build configuration list for PBXProject "Verbatim" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -237,8 +237,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				E830CA395A1E45D01C324F1B /* Lenskart */,
-				29B62959E9896482191502A5 /* LenskartTests */,
+				E830CA395A1E45D01C324F1B /* Verbatim */,
+				29B62959E9896482191502A5 /* VerbatimTests */,
 			);
 		};
 /* End PBXProject section */
@@ -259,7 +259,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				80DFE9CF929ED620436CBDAC /* LenskartTests.swift in Sources */,
+				80DFE9CF929ED620436CBDAC /* VerbatimTests.swift in Sources */,
 				2A1ED766624B42D8F8CA4A62 /* SpeakerNameTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -271,7 +271,7 @@
 				CCFEE4789A9F4335A30125FA /* AudioReview.swift in Sources */,
 				5AC25224260EFAD60B046C3C /* Components.swift in Sources */,
 				E746849CF751D046AF695BB2 /* Diarizer.swift in Sources */,
-				8E55494B0FDF02DCEBD226D0 /* LenskartApp.swift in Sources */,
+				8E55494B0FDF02DCEBD226D0 /* VerbatimApp.swift in Sources */,
 				C19116BB512DBA7968E663A3 /* LiveSession.swift in Sources */,
 				12950895407FED00DB55DA43 /* LocalTokenizer.swift in Sources */,
 				7C0FCF2AE980A28ED2B8C4CB /* MeetingDetailView.swift in Sources */,
@@ -293,7 +293,7 @@
 /* Begin PBXTargetDependency section */
 		938164501DC24C91AD020352 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = E830CA395A1E45D01C324F1B /* Lenskart */;
+			target = E830CA395A1E45D01C324F1B /* Verbatim */;
 			targetProxy = 50B14898EBDBCE209090D904 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -309,10 +309,10 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.thanmaisai.lenskart.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.thanmaisai.verbatim.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lenskart.app/Lenskart";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Verbatim.app/Verbatim";
 			};
 			name = Release;
 		};
@@ -323,8 +323,8 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Buddy Notes";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Buddy Notes listens to your meeting and transcribes it on this phone. Audio never leaves the device.";
+				INFOPLIST_KEY_CFBundleDisplayName = "Verbatim";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Verbatim listens to your meeting and transcribes it on this phone. Audio never leaves the device.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Speech is transcribed on this phone, offline.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIBackgroundModes = audio;
@@ -334,7 +334,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.thanmaisai.lenskart;
+				PRODUCT_BUNDLE_IDENTIFIER = com.thanmaisai.verbatim;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -407,8 +407,8 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Buddy Notes";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Buddy Notes listens to your meeting and transcribes it on this phone. Audio never leaves the device.";
+				INFOPLIST_KEY_CFBundleDisplayName = "Verbatim";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Verbatim listens to your meeting and transcribes it on this phone. Audio never leaves the device.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Speech is transcribed on this phone, offline.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIBackgroundModes = audio;
@@ -418,7 +418,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.thanmaisai.lenskart;
+				PRODUCT_BUNDLE_IDENTIFIER = com.thanmaisai.verbatim;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -501,17 +501,17 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.thanmaisai.lenskart.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.thanmaisai.verbatim.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lenskart.app/Lenskart";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Verbatim.app/Verbatim";
 			};
 			name = Debug;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		30F759566AD050687F0E29D8 /* Build configuration list for PBXNativeTarget "LenskartTests" */ = {
+		30F759566AD050687F0E29D8 /* Build configuration list for PBXNativeTarget "VerbatimTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AE0F9AE2A50E8DD7D626790E /* Debug */,
@@ -520,7 +520,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		3AF2C755958B7BED47D02C52 /* Build configuration list for PBXProject "Lenskart" */ = {
+		3AF2C755958B7BED47D02C52 /* Build configuration list for PBXProject "Verbatim" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				51EC67D172AC3D445468F27D /* Debug */,
@@ -529,7 +529,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		EFDDA83588BA4E94A9536C58 /* Build configuration list for PBXNativeTarget "Lenskart" */ = {
+		EFDDA83588BA4E94A9536C58 /* Build configuration list for PBXNativeTarget "Verbatim" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				0A9BF092D05A7E87B96567ED /* Debug */,

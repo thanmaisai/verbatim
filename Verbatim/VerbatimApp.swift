@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct LenskartApp: App {
+struct VerbatimApp: App {
     @State private var store = MeetingStore()
     @State private var network = NetworkMonitor()
 

@@ -1,7 +1,7 @@
 import AppKit
 import CoreGraphics
 
-// Buddy Notes app icon, 1024 x 1024, no transparency.
+// Verbatim app icon, 1024 x 1024, no transparency.
 // Ice-blue chamfered note card shaped like a speech bubble on black.
 // Sound bars on top turn into lines of text below: voice becomes notes.
 

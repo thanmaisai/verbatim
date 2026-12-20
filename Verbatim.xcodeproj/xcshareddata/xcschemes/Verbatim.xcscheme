@@ -16,9 +16,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "E830CA395A1E45D01C324F1B"
-               BuildableName = "Lenskart.app"
-               BlueprintName = "Lenskart"
-               ReferencedContainer = "container:Lenskart.xcodeproj">
+               BuildableName = "Verbatim.app"
+               BlueprintName = "Verbatim"
+               ReferencedContainer = "container:Verbatim.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "E830CA395A1E45D01C324F1B"
-            BuildableName = "Lenskart.app"
-            BlueprintName = "Lenskart"
-            ReferencedContainer = "container:Lenskart.xcodeproj">
+            BuildableName = "Verbatim.app"
+            BlueprintName = "Verbatim"
+            ReferencedContainer = "container:Verbatim.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -45,9 +45,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "29B62959E9896482191502A5"
-               BuildableName = "LenskartTests.xctest"
-               BlueprintName = "LenskartTests"
-               ReferencedContainer = "container:Lenskart.xcodeproj">
+               BuildableName = "VerbatimTests.xctest"
+               BlueprintName = "VerbatimTests"
+               ReferencedContainer = "container:Verbatim.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -69,9 +69,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "E830CA395A1E45D01C324F1B"
-            BuildableName = "Lenskart.app"
-            BlueprintName = "Lenskart"
-            ReferencedContainer = "container:Lenskart.xcodeproj">
+            BuildableName = "Verbatim.app"
+            BlueprintName = "Verbatim"
+            ReferencedContainer = "container:Verbatim.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
@@ -88,9 +88,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "E830CA395A1E45D01C324F1B"
-            BuildableName = "Lenskart.app"
-            BlueprintName = "Lenskart"
-            ReferencedContainer = "container:Lenskart.xcodeproj">
+            BuildableName = "Verbatim.app"
+            BlueprintName = "Verbatim"
+            ReferencedContainer = "container:Verbatim.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>

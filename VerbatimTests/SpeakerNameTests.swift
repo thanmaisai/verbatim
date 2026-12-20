@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Lenskart
+@testable import Verbatim
 
 private func turn(_ id: Int, _ text: String, at start: Double) -> Segment {
     Segment(speakerID: id, text: text, time: start, endTime: start + 2)

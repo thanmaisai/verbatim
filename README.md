@@ -1,4 +1,4 @@
-# Buddy Notes
+# Verbatim
 
 An offline meeting notetaker for iPhone. It transcribes as people talk, labels who said what, and writes the summary, decisions and action list on the phone. Nothing said in the room ever leaves it.
 
@@ -19,7 +19,7 @@ The notetaker had to:
 
 ## What we built
 
-Buddy Notes is a native iOS app (SwiftUI, iOS 26) that runs three models entirely on the iPhone:
+Verbatim is a native iOS app (SwiftUI, iOS 26) that runs three models entirely on the iPhone:
 
 - **Whisper large-v3** (WhisperKit, Core ML) transcribes Hindi, English and Hinglish live, with a preview on screen while people talk.
 - **SpeakerKit** (pyannote, Core ML) separates the voices during the meeting and again on the full recording when it stops.
@@ -31,21 +31,21 @@ Around the models, the app gates out silence, keeps one label per person across 
 
 Recorded on an iPhone in airplane mode with Wi-Fi off. Words appear as people talk, speakers are labelled, and the summary and action list are written on the phone when the meeting stops.
 
-![Buddy Notes demo: offline transcription, speaker labels, summary and actions on the iPhone](docs/media/buddy-notes-demo.mp4)
+![Verbatim demo: offline transcription, speaker labels, summary and actions on the iPhone](docs/media/verbatim-demo.mp4)
 
-[Download or open the demo video](docs/media/buddy-notes-demo.mp4)
+[Download or open the demo video](docs/media/verbatim-demo.mp4)
 
 ## Architecture
 
 Every step and every model runs inside the iPhone. Nothing is sent to a server.
 
 <p align="center">
-  <a href=".archify/architecture-buddy-notes-20261219-155152/buddy-notes-dark.svg">
-    <img src=".archify/architecture-buddy-notes-20261219-155152/buddy-notes-dark.svg" alt="Buddy Notes architecture: mic capture, speech gate, Whisper large-v3, SpeakerKit, voice timeline, gap recovery, speaker assignment, Apple Foundation Models, note checks and the notes screen, all inside the iPhone in airplane mode" width="900">
+  <a href="docs/architecture/verbatim-dark.svg">
+    <img src="docs/architecture/verbatim-dark.svg" alt="Verbatim architecture: mic capture, speech gate, Whisper large-v3, SpeakerKit, voice timeline, gap recovery, speaker assignment, Apple Foundation Models, note checks and the notes screen, all inside the iPhone in airplane mode" width="900">
   </a>
 </p>
 
-[Open the architecture diagram at full size](.archify/architecture-buddy-notes-20261219-155152/buddy-notes-dark.svg)
+[Open the architecture diagram at full size](docs/architecture/verbatim-dark.svg)
 
 ## Screenshots
 

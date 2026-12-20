@@ -1,7 +1,7 @@
 import AVFoundation
 import Foundation
 import Testing
-@testable import Lenskart
+@testable import Verbatim
 
 @Test func appBundleLoads() {
     #expect(Bundle.main.bundleIdentifier != nil)
