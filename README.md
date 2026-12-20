@@ -2,11 +2,27 @@
 
 An offline meeting notetaker for iPhone. It transcribes as people talk, labels who said what, and writes the summary, decisions and action list on the phone. Nothing leaves the device: no cloud model is used for transcription, speaker labels, the summary or the actions, and the app runs with airplane mode on.
 
-## Demo
+## Demo video
 
-The full recording was made on an iPhone in airplane mode with Wi-Fi off.
+Recorded on an iPhone in airplane mode with Wi-Fi off. Words appear as people talk, speakers are labelled, and the summary and action list are written on the phone when the meeting stops.
 
-![Buddy Notes demo](docs/media/buddy-notes-demo.mp4)
+![Buddy Notes demo: offline transcription, speaker labels, summary and actions on the iPhone](docs/media/buddy-notes-demo.mp4)
+
+[Download or open the demo video](docs/media/buddy-notes-demo.mp4)
+
+## Architecture
+
+Every step and every model runs inside the iPhone. Nothing is sent to a server.
+
+<p align="center">
+  <a href=".archify/architecture-buddy-notes-20261219-155152/buddy-notes-dark.svg">
+    <img src=".archify/architecture-buddy-notes-20261219-155152/buddy-notes-dark.svg" alt="Buddy Notes architecture: mic capture, speech gate, Whisper large-v3, SpeakerKit, voice timeline, gap recovery, speaker assignment, Apple Foundation Models, note checks and the notes screen, all inside the iPhone in airplane mode" width="900">
+  </a>
+</p>
+
+[Open the architecture diagram at full size](.archify/architecture-buddy-notes-20261219-155152/buddy-notes-dark.svg)
+
+## Screenshots
 
 | Airplane mode | Ready offline | Live transcript | Notes on the phone |
 |---|---|---|---|
@@ -16,13 +32,8 @@ The full recording was made on an iPhone in airplane mode with Wi-Fi off.
 |---|---|---|---|
 | ![Speaker-labelled transcript in Hindi, English and Hinglish](docs/media/screenshots/05-speaker-transcript.jpg) | ![Overview and decisions](docs/media/screenshots/06-summary-decisions.jpg) | ![To-do items with owner and due date, unassigned items marked Open](docs/media/screenshots/07-actions-owners-open.jpg) | ![Raised, then dropped, and open questions](docs/media/screenshots/08-dropped-ideas.jpg) |
 
-## Architecture
+## How the pipeline works
 
-<p align="center">
-  <a href=".archify/architecture-buddy-notes-20261219-155152/buddy-notes-dark.svg">
-    <img src=".archify/architecture-buddy-notes-20261219-155152/buddy-notes-dark.svg" alt="Buddy Notes architecture: every step and model runs inside the iPhone, in airplane mode" width="900">
-  </a>
-</p>
 
 Three on-device models do the work. Everything else checks, aligns or stores their output.
 
