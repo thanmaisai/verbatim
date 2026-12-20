@@ -1,5 +1,45 @@
 # Buddy Notes
 
+An offline meeting notetaker for iPhone. It transcribes as people talk, labels who said what, and writes the summary, decisions and action list on the phone. Nothing leaves the device: no cloud model is used for transcription, speaker labels, the summary or the actions, and the app runs with airplane mode on.
+
+## Demo
+
+The full recording was made on an iPhone in airplane mode with Wi-Fi off.
+
+![Buddy Notes demo](docs/media/buddy-notes-demo.mp4)
+
+| Airplane mode | Ready offline | Live transcript | Notes on the phone |
+|---|---|---|---|
+| ![Airplane mode on, Wi-Fi off](docs/media/screenshots/01-airplane-mode.jpg) | ![Offline badge and Ready offline](docs/media/screenshots/02-ready-offline.jpg) | ![Words appear as people talk, with speaker labels](docs/media/screenshots/03-live-transcript.jpg) | ![Writing summary on this phone, nothing uploaded](docs/media/screenshots/04-on-device-processing.jpg) |
+
+| Who said what | Summary and decisions | Actions with owners | Dropped ideas |
+|---|---|---|---|
+| ![Speaker-labelled transcript in Hindi, English and Hinglish](docs/media/screenshots/05-speaker-transcript.jpg) | ![Overview and decisions](docs/media/screenshots/06-summary-decisions.jpg) | ![To-do items with owner and due date, unassigned items marked Open](docs/media/screenshots/07-actions-owners-open.jpg) | ![Raised, then dropped, and open questions](docs/media/screenshots/08-dropped-ideas.jpg) |
+
+## Architecture
+
+![Buddy Notes architecture: every step runs inside the iPhone](docs/media/architecture.svg)
+
+Three on-device models do the work. Everything else checks, aligns or stores their output.
+
+| Step | What runs | Why it is there |
+|---|---|---|
+| 1. Mic capture | `AVAudioEngine` with `AVAudioConverter`, 16 kHz mono | Whisper and SpeakerKit both expect 16 kHz. The tap is rebuilt when the mic changes (iPhone, AirPods, glasses over Bluetooth), so recording continues. |
+| 2. Speech gate | 50 ms energy frames, cut at a pause between 4 and 12 s | Whisper never decodes silence, so it does not invent phrases, and text is locked in at natural pauses instead of mid-word. |
+| 3. **Whisper large-v3** (model 1) | WhisperKit on Core ML, 626 MB, CPU and GPU | Speech to text. A preview pass every 150 ms puts words on screen while people talk; a commit pass adds word timestamps. It detects Hindi or English per window and retries in the other language if a window comes back empty, so Hinglish works. |
+| Local tokenizer | `whisper-large-v3` tokenizer loaded from disk | WhisperKit's default loader falls back to the Hugging Face Hub on a local parse error. Injecting the tokenizer keeps loading offline. |
+| 4. **SpeakerKit** (model 2) | pyannote on Core ML | Who spoke when. Live, it runs on a rolling 45 s window about every 10 s of speech. At stop, it runs on the full saved recording. |
+| 5. Voice timeline | Match clusters by shared speaking time | SpeakerKit numbers its clusters afresh on each run. Matching by airtime, plus short voice samples held in memory, keeps one label per person for the whole meeting. |
+| 6. Gap recovery | Whisper re-decodes up to two gaps of 1.6 s or more | Where SpeakerKit heard speech but Whisper wrote nothing, usually a quiet or distant voice. It never replaces words or dates already transcribed. |
+| 7. Who said what | Word overlap, names from greetings and introductions | Each word goes to the voice that talks most during it. A name is used only when someone is greeted or introduces themselves; otherwise the line stays "Speaker N". |
+| 8. **Apple Foundation Models** (model 3) | On-device language model with guided generation (`@Generable`) | Fills a typed notes schema: title, summary, key points, decisions, actions, dropped ideas and open questions. Long meetings are split into chunks of about 4,800 bytes and merged in order, so an hour of talk fits in memory. |
+| 9. Note checks | Rules over the model output | The latest correction wins for each date, owners and dates must appear in the transcript, dropped ideas never become actions, and tasks without an owner are listed as Open. |
+| 10. Notes screen | Summary, Actions, Transcript | **Listen** plays the source audio for any transcript line or action. |
+
+The recording and notes stay in the app's Documents container with backup exclusion. Models are downloaded once on Wi-Fi and then load from disk only.
+
+## Build
+
 Open `Lenskart.xcodeproj` in Xcode. Build the Lenskart scheme for an iPhone with iOS 26 or later. Summaries and actions require Apple Intelligence enabled with its on-device model available. The project uses Swift Package Manager. Regenerate the project with `xcodegen generate` after editing `project.yml`.
 
 ## Before the meeting
