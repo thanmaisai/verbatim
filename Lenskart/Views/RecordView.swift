@@ -49,6 +49,7 @@ struct RecordView: View {
                     .contentTransition(.numericText())
             }
             statusLine
+            if let mic = live.mic { MicBadge(mic: mic) }
         }
         .padding(.vertical, 12)
     }
@@ -172,6 +173,34 @@ struct RecordView: View {
             dismiss()
             onFinish(meeting.id)
         }
+    }
+}
+
+/// Which mic is recording, so a Bluetooth call mic never goes unnoticed.
+private struct MicBadge: View {
+    let mic: MicSource
+
+    var body: some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 6) {
+                Image(systemName: mic.icon)
+                Text(mic.name).fontWeight(.medium)
+                if mic.isBluetooth { Text("Bluetooth").foregroundStyle(.secondary) }
+                if !mic.rateText.isEmpty { Text("· \(mic.rateText)").foregroundStyle(.secondary).monospacedDigit() }
+            }
+            .font(.caption)
+            .padding(.horizontal, 10).padding(.vertical, 4)
+            .background(.secondary.opacity(0.12), in: .capsule)
+            if mic.isLowQuality {
+                Text("This Bluetooth mic records at call quality, so fewer words will be right.")
+                    .font(.caption2)
+                    .foregroundStyle(.orange)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .animation(.default, value: mic)
     }
 }
 
